@@ -1,0 +1,30 @@
+{
+  "name": "안목 — 가구·조명 명작을 알아보는 눈",
+  "short_name": "안목",
+  "description": "사진을 보고 가구·조명 명작의 이름, 디자이너, 연도, 사조를 익히는 학습 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F1EF",
+  "theme_color": "#F1F1EF",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

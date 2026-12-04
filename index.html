@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>안목</title>
+<meta name="description" content="안목 — 가구·조명 명작을 알아보는 눈. 사진을 보고 이름, 디자이너, 연도, 사조를 익히는 학습 게임">
+<meta name="theme-color" content="#F1F1EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0C0C" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="안목">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, editorial, a little mysterious — an almanac you consult rather than a loud game.
+   IDEA: a monochrome daily-reading app: hairline rules, mono captions, light serif headlines, one black button.
+   PICTURE: the object photo floats on a warm paper mat; shape clues and the result live in a starry "void" panel.
+   COLOUR and TYPE: paper grey, ink black, void black with star dust; Noto Serif KR 300 / IBM Plex Mono / IBM Plex Sans KR.
+   LAYOUT: one 480px column on an 8px grid, 24px side margins, fixed tab bar; spacing and alignment checked at 360px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F1F1EF,#0C0C0C);--paper:light-dark(#FFFFFF,#161616);
+  --mat:light-dark(#E9E9E5,#DFDFDB);--hover:light-dark(rgba(17,17,17,.045),rgba(237,237,234,.06));
+  --ink:light-dark(#111111,#EDEDEA);--ink2:light-dark(#3A3A3A,#C9C9C5);
+  --muted:light-dark(#666662,#9A9A95);--line:light-dark(#D7D7D3,#2A2A2A);
+  --void:#0B0B0B;--void-ink:#EDEDEA;--void-muted:#9A9A95;--void-line:#2C2C2C;--void-mat:#D8D8D4;
+  --mono:"IBM Plex Mono","IBM Plex Sans KR","Apple SD Gothic Neo",ui-monospace,Menlo,monospace;
+  --serif:"Noto Serif KR","Apple Myungjo",Georgia,serif;
+  --sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --pad:max(24px,env(safe-area-inset-left,0px));--tab:64px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body[data-screen=result]{background:var(--void)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 var(--pad) calc(var(--tab) + 32px + env(safe-area-inset-bottom,0px))}
+body[data-screen=play] .app,body[data-screen=result] .app,body[data-from-play="1"] .app{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+
+/* shared type & controls */
+.cap{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0}
+.cap.m{color:var(--muted)}
+.display{font:300 clamp(30px,8.5vw,40px)/1.22 var(--serif);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:56px;margin:0 calc(-1*var(--pad));padding:calc(env(safe-area-inset-top,0px)) var(--pad) 0;border-bottom:1px solid var(--line)}
+.bar>:last-child{justify-self:end}
+.bar.clean{border-bottom-color:transparent}
+.back{width:44px;height:44px;margin-left:-14px;display:grid;place-items:center;font:300 26px/1 var(--serif)}
+.blk{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:0 28px;background:var(--ink);color:var(--bg);font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;transition:opacity .15s}
+.blk.full{width:100%}
+a.blk,label.blk{text-decoration:none}
+.blk.out{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ul{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;color:var(--muted);min-height:44px;display:inline-flex;align-items:center}
+
+/* photo mat (unifies white cutouts & studio photos) */
+.plate{background:var(--mat);position:relative;overflow:hidden;display:grid;place-items:center}
+.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
+
+/* home (compact vertical rhythm for 360px first-screen CTA) */
+.hero{display:grid;grid-template-columns:1fr 84px;gap:16px;align-items:end;padding-top:16px}
+.orb{width:84px;height:84px;border-radius:50%}
+.orb img{padding:12px}
+.hero .cap{margin:0}
+.hero .display{grid-column:1/-1;margin-top:0}
+.lead{margin:16px 0 0;color:var(--ink2);max-width:34em;font-size:14px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px;border-top:1px solid var(--line)}
+.stat{padding:12px 0 0}
+.stat+.stat{padding-left:16px;border-left:1px solid var(--line)}
+.stat b{display:block;font:300 26px/1.1 var(--serif);margin-top:6px}
+.stat small{display:block;margin-top:2px;font:400 11px/1.3 var(--sans);color:var(--muted)}
+.sec{margin-top:28px}
+.modes{margin-top:12px;border-top:1px solid var(--line)}
+.mode{display:grid;grid-template-columns:22px 1fr;gap:0 8px;width:100%;text-align:left;padding:12px 8px 12px 10px;border-bottom:1px solid var(--line);border-left:2px solid transparent;transition:background-color .15s,border-color .15s}
+.mode i{font:300 15px/1.6 var(--serif);font-style:normal;color:var(--muted)}
+.mode b{font:400 17px/1.4 var(--serif);color:var(--ink2)}
+.mode small{grid-column:2;font-size:12.5px;color:var(--muted);line-height:1.45}
+.mode[aria-pressed=true]{border-left-color:var(--ink);background:var(--hover)}
+.mode[aria-pressed=true] i,.mode[aria-pressed=true] b{color:var(--ink)}
+.tabs{display:flex;gap:20px;margin-top:12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;min-height:44px;font:500 13px/1 var(--sans);letter-spacing:-.01em;color:var(--muted);border-bottom:1.5px solid transparent;margin-bottom:-1px;transition:color .15s}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.go{margin-top:28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.endnote{margin-top:14px;text-align:right}
+#poolNote:empty{display:none}
+#start:disabled{opacity:.35;cursor:not-allowed}
+.note{margin:12px 0 0;font-size:13px;color:var(--muted)}
+
+/* play */
+.hearts{display:flex;gap:6px;align-items:center}
+.hearts .lbl{margin-right:4px;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+.hearts i{width:10px;height:10px;border-radius:50%;border:1px solid var(--ink)}
+.hearts i.on{background:var(--ink)}
+.track{height:1px;background:var(--line);margin:0 calc(-1*var(--pad))}
+.track i{display:block;height:1px;background:var(--ink);transition:width .4s}
+.hud2{display:flex;justify-content:space-between;align-items:center;height:40px}
+.qtitle{display:flex;gap:12px;align-items:baseline;margin:12px 0 20px;font:300 24px/1.35 var(--serif);letter-spacing:-.01em}
+.qtitle span{font-size:15px;color:var(--muted);transform:translateY(-2px)}
+.stage{aspect-ratio:4/3;background:var(--mat);position:relative;display:grid;place-items:center;overflow:hidden}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;padding:10px;mix-blend-mode:multiply}
+.void{background-color:var(--void);color:var(--void-ink);
+  background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 64% 72%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 30% 82%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 88% 52%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 46% 40%,#fff4 50%,transparent 51%),radial-gradient(1px 1px at 6% 60%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 22% 36%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 94% 88%,#fff5 50%,transparent 51%)}
+.clue{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;padding:24px}
+.clue .cap{color:var(--void-muted)}
+.clue p{margin:0;font:300 clamp(19px,5.2vw,23px)/1.55 var(--serif);text-wrap:pretty}
+.namecard{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:8px;padding:24px;background:var(--paper);border:1px solid var(--line)}
+.namecard .hint{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--ink2)}
+.namecap{padding:16px 0 0}
+.namecap h2{margin:4px 0 2px;font:300 clamp(24px,7vw,30px)/1.25 var(--serif);letter-spacing:-.02em}
+.namecard h2{margin:0;font:300 clamp(26px,7.5vw,34px)/1.2 var(--serif);letter-spacing:-.02em}
+.opts{margin-top:20px;border-top:1px solid var(--line)}
+.opt{display:grid;grid-template-columns:32px 1fr auto;align-items:center;width:100%;min-height:54px;padding:12px 4px;text-align:left;border-bottom:1px solid var(--line);font:400 17px/1.4 var(--serif);transition:background-color .15s}
+.opt .k{font:500 12px/1 var(--mono);color:var(--muted)}
+.opt .s{font:500 12px/1 var(--mono);letter-spacing:.06em}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ink);color:var(--bg);margin:0 calc(-1*var(--pad));padding-left:var(--pad);padding-right:var(--pad);width:calc(100% + 2*var(--pad));grid-template-columns:32px 1fr auto}
+.opt.right .k{color:var(--bg)}
+.opt.wrong span:nth-child(2){text-decoration:line-through;text-decoration-thickness:1px}
+.opt.dim{color:var(--muted)}
+.fb{margin-top:28px;animation:rise .3s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fb .res{margin:0 0 16px}
+.fb-head{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+.fb-thumb{width:84px;height:84px;border:1px solid var(--line)}
+.fb-thumb img{padding:4px}
+.fb h3{margin:0;font:300 24px/1.3 var(--serif);letter-spacing:-.01em}
+.fb .meta{margin:4px 0 0;font:400 12px/1.6 var(--mono);color:var(--muted);letter-spacing:.02em}
+.fb .spot{margin:14px 0 0;color:var(--ink2);font-size:14.5px}
+.cr{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.cr a{text-underline-offset:3px}
+.fb .row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.fb .row .blk{min-width:156px}
+
+/* result (void) */
+.result{color:var(--void-ink)}
+.result .bar{border-bottom-color:var(--void-line)}
+.result .cap{color:var(--void-muted)}
+.result .big{font:300 clamp(72px,24vw,104px)/1 var(--serif);letter-spacing:-.03em;margin:40px 0 0}
+.result h1{font:300 28px/1.3 var(--serif);margin:14px 0 0}
+.result .sub{margin:8px 0 0;color:var(--void-muted);font-size:14px}
+.miss{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--void-line)}
+.miss li{border-bottom:1px solid var(--void-line)}
+.miss-btn{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:center;width:100%;padding:14px 4px;text-align:left;transition:background-color .15s}
+.miss .th{width:56px;height:56px;background:var(--void-mat);position:relative;overflow:hidden;display:grid;place-items:center;font:500 10px/1.2 var(--mono);color:#555;text-align:center}
+.miss .th.empty{background:#1A1A1A;color:var(--void-muted)}
+.miss .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
+.miss b{display:block;font:400 17px/1.35 var(--serif);color:var(--void-ink)}
+.miss small{display:block;margin-top:2px;font:400 12px/1.45 var(--mono);color:var(--void-muted)}
+.miss .arr{font:300 20px/1 var(--serif);color:var(--void-muted)}
+.miss .none{padding:18px 0;color:var(--void-muted)}
+.result .blk{background:var(--void-ink);color:var(--void)}
+.result .blk.out{background:transparent;color:var(--void-ink);box-shadow:inset 0 0 0 1px var(--void-line)}
+.result .ul{color:var(--void-muted)}
+
+/* album & unified hairline grid */
+.album .display{margin-top:28px}
+.album .lead{margin-top:12px}
+.legend{margin:16px 0 0;font:400 12px/1.5 var(--sans);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
+.tile{display:flex;flex-direction:column;gap:8px;padding:8px 8px 12px;background:var(--bg);text-align:left;transition:background-color .15s}
+.tile .top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.tile .n{font:500 11px/1 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .mk{font:500 11px/1 var(--mono);color:var(--ink);flex:none}
+.tile .mk.w{color:var(--muted)}
+.tile .ph{aspect-ratio:1;width:100%;background:var(--mat);position:relative;overflow:hidden;display:grid;place-items:center;font:500 10px/1.3 var(--mono);letter-spacing:.04em;color:var(--muted);text-align:center}
+.tile .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4px;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
+.tile .nm{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* designer links */
+.dnames{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px}
+.dlink{display:inline-flex;align-items:baseline;gap:8px;min-height:38px;font:400 17px/1.4 var(--serif);color:var(--ink);text-align:left}
+.dlink u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.dlink span{font:500 12px/1 var(--mono);color:var(--muted)}
+.sheet .dnames{margin-top:4px}
+
+/* designers */
+.dsort{margin-top:20px}
+.dlist{list-style:none;margin:0;padding:0}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:16px 4px;border-bottom:1px solid var(--line);text-align:left;transition:background-color .15s}
+.drow b{display:block;font:400 19px/1.35 var(--serif)}
+.drow small{display:block;margin-top:4px;font:400 12px/1.4 var(--mono);color:var(--muted);letter-spacing:.02em}
+.thumbs{display:flex;gap:4px}
+.thumbs i{width:40px;height:40px;background:var(--mat);position:relative;overflow:hidden;display:block}
+.thumbs img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
+.dhead .display{margin-top:28px}
+#dGrid,#grid{background:none;border:0;gap:8px}
+#dGrid .tile,#grid .tile{box-shadow:inset 0 0 0 1px var(--line)}
+.dhead .cap{margin-top:12px;line-height:1.6}
+.dback{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:-4px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.dback b{font:300 24px/1 var(--serif)}
+
+
+/* eras */
+.elink{display:inline-flex;align-items:baseline;gap:8px;min-height:36px;margin-top:2px;font:400 15px/1.4 var(--serif);color:var(--ink);text-align:left}
+.elink span:first-child{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+.elink u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.elink span:last-child{font:500 12px/1 var(--mono);color:var(--muted)}
+.elist{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}
+.erow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;width:100%;padding:16px 4px;border-bottom:1px solid var(--line);text-align:left;transition:background-color .15s}
+.erow .eyr{grid-row:1/3;font:500 11px/1.5 var(--mono);color:var(--muted);padding-top:4px}
+.erow b{display:block;font:400 19px/1.35 var(--serif)}
+.erow small{display:block;margin-top:4px;font-size:13px;line-height:1.55;color:var(--ink2)}
+.erow em{display:block;margin-top:6px;font:500 11px/1 var(--mono);font-style:normal;color:var(--muted);letter-spacing:.04em}
+.erow .thumbs{grid-column:2;margin-top:4px}
+#dDesc{margin-top:12px}
+@media (hover:hover){.erow:hover{background:var(--hover)}.elink:hover span:last-child{color:var(--ink)}}
+@media (max-width:400px){.tabbar button{font-size:11px;letter-spacing:.03em}}
+
+
+/* study sub-nav & glossary */
+.stabs{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0;border:1px solid var(--line)}
+.stabs button{min-height:44px;font:500 14px/1 var(--sans);color:var(--muted)}
+.stabs button+button{border-left:1px solid var(--line)}
+.stabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.wsearch{width:100%;margin-top:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--paper);font:16px/1.4 var(--sans);color:var(--ink)}
+.wsearch::placeholder{color:var(--muted)}
+.wlist{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+.wrow{padding:20px 4px;border-bottom:1px solid var(--line)}
+.wrow h3{margin:6px 0 0;font:400 21px/1.3 var(--serif)}
+.wrow .wo{margin:2px 0 0;font:400 12px/1.5 var(--mono);color:var(--muted)}
+.wrow .wd{margin:10px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink2)}
+.wrow.empty{color:var(--muted)}
+.wrel{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:3px 10px 3px 3px;border:1px solid var(--line);font:400 13px/1.2 var(--sans);color:var(--ink2);text-align:left}
+.chip i{width:28px;height:28px;background:var(--mat);position:relative;overflow:hidden;flex:none}
+.chip img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;filter:grayscale(1);mix-blend-mode:multiply}
+.opt.long{font:400 14.5px/1.55 var(--sans);padding-top:14px;padding-bottom:14px}
+@media (hover:hover){.chip:hover{border-color:var(--ink);color:var(--ink)}.stabs button:not([aria-current=page]):hover{color:var(--ink)}}
+
+
+/* brand logos */
+.logo{display:inline-flex;align-items:center;justify-content:center;height:44px;min-width:64px;padding:0 12px;background:#fff;border:1px solid var(--line);margin-top:10px}
+.logo img{object-fit:contain;width:auto;max-width:124px;display:block}
+.logos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.logos .logo{margin-top:0;height:40px}
+.lwall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 8px}
+.lwall button{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left}
+.lwall .lt{height:72px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.lwall .lt img{width:auto;max-width:86%;display:block;object-fit:contain}
+.lwall span{font-size:12.5px;color:var(--ink2);line-height:1.3}
+@media (hover:hover){.lwall button:hover .lt{border-color:var(--ink)}}
+.whead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:6px}
+.whead h3{margin:0}
+.whead .logo{margin-top:0;flex:none}
+.logo-cr{display:block;margin-top:6px;font:400 11.5px/1.4 var(--sans);color:var(--muted)}
+
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--tab)}
+.tabbar button{font:500 12px/1 var(--mono);letter-spacing:.08em;color:var(--muted);transition:color .15s}
+.tabbar button[aria-current=page]{color:var(--ink)}
+body[data-screen=play] .tabbar,body[data-screen=result] .tabbar,body[data-from-play="1"] .tabbar{display:none}
+
+/* sheet & confirm dialog */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:92%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.sheet{position:relative;padding:24px var(--pad) calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font:300 26px/1.25 var(--serif);letter-spacing:-.01em;margin:8px 0 0;padding-right:44px}
+.sheet .en{margin:6px 0 0;font:400 12px/1.6 var(--mono);color:var(--muted)}
+.sheet .badge{display:inline-block;margin-top:10px;padding:3px 8px;border:1px solid var(--line);font:500 11px/1.3 var(--sans);color:var(--ink2)}
+.sheet .prev{aspect-ratio:4/3;background:var(--mat);position:relative;overflow:hidden;display:grid;place-items:center;font:500 12px/1 var(--mono);color:var(--muted);margin-top:20px}
+.sheet .prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10px;mix-blend-mode:multiply}
+.sheet .spot{margin:16px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink2)}
+.sheet .steps{margin:16px 0 0;padding-left:20px;font-size:13.5px;color:var(--muted)}
+.sheet .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:20px}
+.sheet .row.one{grid-template-columns:1fr;margin-top:8px}
+.sheet .row .blk{width:100%;padding:0 12px}
+.sheet .msg{margin:14px 0 0;font-size:13px;color:var(--ink2);min-height:1.4em}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;font:300 26px/1 var(--serif);color:var(--muted)}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.confirm{margin:auto;width:min(360px,calc(100% - 32px));border:1px solid var(--line)}
+.confirm .sheet{padding:24px}
+.confirm h2{font:300 22px/1.3 var(--serif);margin:0;padding:0}
+.confirm p{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.confirm .stack{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.confirm .stack .blk{width:100%}
+
+/* hover affordances & wide desktop framing */
+@media (hover:hover){
+  .blk:hover{opacity:.86}
+  .ul:hover,.dback:hover,.tabs button:hover,.tabbar button:hover,.x:hover{color:var(--ink)}
+  .opt:not(:disabled):hover,.tile:hover,.drow:hover,.mode:hover{background:var(--hover)}
+  .dlink:hover span{color:var(--ink)}
+  .miss-btn:hover{background:rgba(255,255,255,.06)}
+}
+@media (min-width:760px){
+  .tabbar{left:50%;right:auto;width:480px;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-screen="home">
+<div class="app">
+
+<section id="home">
+  <div class="bar clean"><span class="cap">안목 — Anmok</span><span></span><span class="cap m" id="objCount">87 objects</span></div>
+  <div class="hero">
+    <p class="cap m">가구·조명 명작을 알아보는 눈</p>
+    <div class="orb plate" id="orb"></div>
+    <h1 class="display">보는 순간<br>이름이 떠오르게.</h1>
+  </div>
+  <p class="lead">사진을 보고 제품을 맞히세요. 한 판은 10문제이고, 세 번 틀리면 그 자리에서 끝나요. 틀린 제품은 다음 판에 더 자주 나옵니다.</p>
+  <div class="stats">
+    <div class="stat"><p class="cap m">Learned</p><b id="stMaster">0</b><small>2회 연속 정답</small></div>
+    <div class="stat"><p class="cap m">Photos</p><b id="stPhoto">0</b><small id="stPhotoSub">전체 중</small></div>
+    <div class="stat"><p class="cap m">Best</p><b id="stBest">0</b><small>최고 점수</small></div>
+  </div>
+  <div class="sec">
+    <p class="cap m">Mode</p>
+    <div class="modes" id="modes">
+      <button class="mode" data-mode="look" aria-pressed="true"><i>●</i><b>모양 보고 이름 맞히기</b><small>사진이 있는 제품만, 사진을 보고 이름 맞히기</small></button>
+      <button class="mode" data-mode="facts" aria-pressed="false"><i>○</i><b>디자이너 · 연도 · 브랜드</b><small>이름을 보고 만든 사람·해·브랜드 맞히기</small></button>
+      <button class="mode" data-mode="era" aria-pressed="false"><i>○</i><b>디자인 사조 맞히기</b><small>사진을 보고 어느 사조·시대의 디자인인지 맞히기</small></button>
+      <button class="mode" data-mode="words" aria-pressed="false"><i>○</i><b>디자인 용어 맞히기</b><small>브랜드·잡지·소재·구조·인테리어 용어와 뜻을 연결하기</small></button>
+      <button class="mode" data-mode="mix" aria-pressed="false"><i>○</i><b>섞어서</b><small>사진 문제와 디자이너·연도·브랜드를 번갈아 풀기</small></button>
+    </div>
+  </div>
+  <div class="sec">
+    <p class="cap m">Field</p>
+    <div class="tabs" id="cats"></div>
+  </div>
+  <div class="go"><button class="blk" id="start">Start round <span aria-hidden="true">›</span></button><p class="cap m" id="poolNote" aria-live="polite"></p></div>
+  <p class="note" id="syncNote"></p>
+</section>
+
+<section id="play" hidden>
+  <div class="bar"><button class="back" id="quit" aria-label="그만하기">‹</button><span class="cap" id="qn"></span><div class="hearts" id="hearts"></div></div>
+  <div class="track"><i id="prog"></i></div>
+  <div class="hud2"><span class="cap m">Score <span id="score">0</span></span><span class="cap" id="combo" aria-live="polite"></span></div>
+  <div id="card"></div>
+  <div id="fb" aria-live="polite"></div>
+</section>
+
+<section id="result" class="result" hidden>
+  <div class="bar"><span class="cap">Round complete</span><span></span><button class="ul" data-go="home">Home</button></div>
+  <div class="big" id="rScore">0</div>
+  <h1 id="rTitle"></h1>
+  <p class="sub" id="rSub"></p>
+  <div class="sec"><p class="cap">Revisit</p><ul class="miss" id="rMiss"></ul></div>
+  <div class="go">
+    <button class="blk" id="again">One more round <span aria-hidden="true">›</span></button>
+    <button class="blk out" id="retryMiss" hidden></button>
+    <button class="ul" data-go="album">Album</button>
+  </div>
+</section>
+
+<section id="album" class="album" hidden>
+  <div class="bar"><span class="cap">Album</span><span></span><span class="cap m" id="albCount"></span></div>
+  <h1 class="display">사진 앨범</h1>
+  <p class="lead" id="albLead">위키미디어 커먼즈의 자유 이용 사진이 들어 있습니다. 제품을 누르면 형태 특징을 복습하거나 사진을 바꿀 수 있습니다.</p>
+  <input class="wsearch" id="albSearch" type="search" placeholder="제품명, 디자이너, 브랜드로 찾기" aria-label="제품 찾기">
+  <div class="tabs" id="albCats"></div>
+  <p class="legend">● 익힘 (2회 연속 정답) · × 오답 기록</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="designers" hidden>
+  <div class="bar"><span class="cap">Study</span><span></span><span class="cap m" id="dCount"></span></div>
+  <div class="stabs" role="tablist"><button data-go="eras" aria-current="false">사조</button><button data-go="designers" aria-current="page">디자이너</button><button data-go="words" aria-current="false">용어</button></div>
+  <h1 class="display" style="margin-top:28px">디자이너</h1>
+  <p class="lead" style="margin-top:12px">이름을 누르면 그 디자이너의 제품을 한 번에 볼 수 있어요.</p>
+  <div class="tabs dsort" id="dSort">
+    <button data-dsort="count" aria-pressed="true">작품 많은 순</button>
+    <button data-dsort="name" aria-pressed="false">가나다</button>
+    <button data-dsort="year" aria-pressed="false">연도 순</button>
+  </div>
+  <ul class="dlist" id="dList"></ul>
+</section>
+
+<section id="eras" hidden>
+  <div class="bar"><span class="cap">Study</span><span></span><span class="cap m" id="eCount"></span></div>
+  <div class="stabs" role="tablist"><button data-go="eras" aria-current="page">사조</button><button data-go="designers" aria-current="false">디자이너</button><button data-go="words" aria-current="false">용어</button></div>
+  <h1 class="display" style="margin-top:28px">디자인 사조</h1>
+  <p class="lead" style="margin-top:12px">시대순으로 정리한 사조예요. 누르면 그 사조에 속한 제품을 모아 볼 수 있어요.</p>
+  <ul class="elist" id="eList"></ul>
+</section>
+
+<section id="words" hidden>
+  <div class="bar"><span class="cap">Study</span><span></span><span class="cap m" id="wCount"></span></div>
+  <div class="stabs" role="tablist"><button data-go="eras" aria-current="false">사조</button><button data-go="designers" aria-current="false">디자이너</button><button data-go="words" aria-current="page">용어</button></div>
+  <h1 class="display" style="margin-top:28px">디자인 용어</h1>
+  <p class="lead" style="margin-top:12px">브랜드, 잡지·기관, 소재·공법, 구조, 인테리어, 건축, 개념까지. 관련 제품을 누르면 바로 볼 수 있어요.</p>
+  <input class="wsearch" id="wSearch" type="search" placeholder="용어나 설명으로 찾기" aria-label="용어 찾기">
+  <div class="tabs" id="wCats"></div>
+  <div id="wWall"></div>
+  <ul class="wlist" id="wList"></ul>
+</section>
+
+<section id="designer" hidden>
+  <div class="bar"><button class="dback" id="dBack"><b>‹</b><span id="dBackLabel">Back</span></button><span></span><span class="cap m" id="dWorks"></span></div>
+  <div class="dhead"><h1 class="display" id="dName"></h1><p class="cap m" id="dMeta"></p><p class="lead" id="dDesc" hidden></p></div>
+  <div class="grid" id="dGrid"></div>
+</section>
+
+</div>
+
+<nav class="tabbar" aria-label="메뉴"><div>
+  <button data-go="home" aria-current="page">HOME</button>
+  <button data-go="play">PLAY</button>
+  <button data-go="album">ALBUM</button>
+  <button data-go="study">STUDY</button>
+</div></nav>
+
+<dialog id="sheet" aria-labelledby="shTitle"><div id="shBody"></div></dialog>
+
+<dialog id="quitDlg" class="confirm" aria-labelledby="qDlgTitle">
+  <div class="sheet">
+    <h2 id="qDlgTitle">라운드를 그만할까요?</h2>
+    <p id="qDlgSub">지금까지 푼 기록은 자동으로 저장됩니다.</p>
+    <div class="stack">
+      <button class="blk" id="qKeep">계속 풀기</button>
+      <button class="blk out" id="qFinish">결과 보고 끝내기</button>
+      <button class="ul" id="qHome" style="justify-content:center">홈으로 나가기</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+const CAT={chair:'의자·소파',storage:'수납·테이블·소품',light:'조명'};
+/* [id, category, koName, cleanEnName, designer, year, yearStr, brands, spotDescription] */
+const RAW=[
+['thonet14','chair','No.14 카페 의자','No. 14 Chair','미하엘 토넷',1859,'',['Thonet'],'원형 좌판, 둥글게 휜 등받이 고리, 다리를 잇는 링. 몇 개의 부품과 나사만으로 조립됩니다.'],
+['redblue','chair','레드 앤 블루 체어','Red and Blue Chair','헤리트 리트벨트',1918,'',['Cassina'],'빨간 등받이, 파란 좌판, 검정 각재 프레임과 노란 단면.'],
+['wassily','chair','바실리 체어 (B3)','Wassily Chair (B3)','마르셀 브로이어',1925,'',['Knoll'],'반짝이는 강관 골조에 띠 모양 가죽이 걸린, 속이 비쳐 보이는 상자형 실루엣.'],
+['lc4','chair','LC4 셰이즈 롱','LC4 Chaise Longue','르 코르뷔지에·피에르 잔느레·샤를로트 페리앙',1928,'',['Cassina'],'활 모양 곡선 프레임이 검은 받침대 위에 얹혀 미끄러지듯 각도가 바뀝니다.'],
+['barcelona','chair','바르셀로나 체어','Barcelona Chair','미스 반 데어 로에',1929,'',['Knoll'],'옆에서 보면 X자로 교차하는 스틸 다리, 사각 격자로 퀼팅된 가죽 쿠션.'],
+['paimio','chair','파이미오 체어','Paimio Chair','알바 알토',1932,'1931–32',['Artek'],'한 장의 합판이 두루마리처럼 말린 좌판, 고리 모양 자작나무 팔걸이 프레임.'],
+['standard','chair','스탠다드 체어','Standard Chair','장 프루베',1934,'',['Vitra'],'가는 앞다리와 대비되는, 넓고 두꺼운 판금 뒷다리.'],
+['wishbone','chair','위시본 체어 (CH24)','Wishbone Chair (CH24)','한스 J. 베그너',1949,'',['Carl Hansen & Søn'],'Y자 모양 등받이 지지대, 손으로 엮은 종이끈 좌판, 곡선 등·팔걸이 하나.'],
+['dsw','chair','이임스 플라스틱 체어 (DSW)','Eames Plastic Side Chair (DSW)','찰스 & 레이 이임스',1950,'',['Vitra','Herman Miller'],'한 덩어리 셸 좌석, 나무 다리를 잇는 철사 X자(에펠탑형) 보강.'],
+['diamond','chair','다이아몬드 체어','Diamond Chair','해리 베르토이아',1952,'',['Knoll'],'다이아몬드 형태로 펼쳐진 격자 철망 셸.'],
+['butterfly','chair','버터플라이 스툴','Butterfly Stool','야나기 소리',1954,'',['Vitra'],'같은 모양 합판 두 장이 마주 보는 대칭, 아래를 잇는 가는 금속 봉.'],
+['series7','chair','세븐 체어 (시리즈 7)','Series 7 Chair','아르네 야콥센',1955,'',['Fritz Hansen'],'허리가 잘록하게 들어간 한 장짜리 합판 셸, 가는 스틸 다리 네 개.'],
+['eameslounge','chair','이임스 라운지 체어 & 오토만','Eames Lounge Chair and Ottoman','찰스 & 레이 이임스',1956,'',['Herman Miller','Vitra'],'세 장의 곡면 합판 셸에 가죽 쿠션, 회전하는 5발 알루미늄 베이스, 짝을 이루는 발받침.'],
+['tulip','chair','튤립 체어','Tulip Chair','에로 사리넨',1956,'',['Knoll'],'꽃줄기처럼 가늘어지는 단일 받침 위의 흰 셸.'],
+['superleggera','chair','수페르레제라','Superleggera','지오 폰티',1957,'',['Cassina'],'삼각 단면의 매우 가는 다리와 짜 넣은 좌판, 손가락 하나로 들리는 가벼움.'],
+['egg','chair','에그 체어','Egg Chair','아르네 야콥센',1958,'',['Fritz Hansen'],'몸을 감싸는 알 모양 등받이와 날개, 회전 받침.'],
+['panton','chair','팬톤 체어','Panton Chair','베르너 팬톤',1960,'1959–60',['Vitra'],'다리 없이 S자 곡선 하나로 이어진 몸체, 선명한 단색.'],
+['ball','chair','볼 체어','Ball Chair','에로 아르니오',1963,'',['Eero Aarnio Originals'],'한쪽이 잘린 커다란 구, 원색 쿠션 안쪽, 회전 받침.'],
+['aeron','chair','에어론 체어','Aeron Chair','빌 스텀프·돈 채드윅',1994,'',['Herman Miller'],'속이 비치는 메쉬 좌판·등판, 몸 크기에 따른 A/B/C 사이즈.'],
+['ghost','chair','루이 고스트','Louis Ghost','필립 스탁',2002,'',['Kartell'],'타원형 메달리온 등받이와 팔걸이가 있는 고전 실루엣, 완전히 투명한 몸체.'],
+['string','storage','스트링 선반','String Shelf','닐스 스트린닝',1949,'',['String Furniture'],'사다리처럼 생긴 얇은 와이어 측판 사이에 걸린 선반.'],
+['esu','storage','이임스 스토리지 유닛 (ESU)','Eames Storage Unit (ESU)','찰스 & 레이 이임스',1950,'',['Herman Miller','Vitra'],'측면의 X자 철사 보강, 원색 패널과 타공 금속판의 바둑판 구성.'],
+['606','storage','606 유니버설 셸빙 시스템','606 Universal Shelving System','디터 람스',1960,'',['Vitsœ'],'벽면 세로 알루미늄 E-트랙에 꽂힌 얇은 선반과 캐비닛.'],
+['usm','storage','USM 할러','USM Haller','프리츠 할러·파울 셰러',1963,'',['USM'],'모서리마다 반짝이는 볼 연결부, 단색 금속 패널로 된 격자 상자.'],
+['componibili','storage','콤포니빌리','Componibili','안나 카스텔리 페리에리',1967,'',['Kartell'],'손가락 구멍이 뚫린 미닫이 문이 있는 둥근 플라스틱 기둥.'],
+['utensilo','storage','우텐실로','Uten.Silo','도로테 베커',1969,'',['Vitra'],'다양한 크기의 포켓이 튀어나온 둥근 모서리의 벽판.'],
+['boby','storage','보비 트롤리','Boby Trolley','조 콜롬보',1970,'',['B-Line'],'회전하며 열리는 서랍 트레이와 열린 칸, 아래 캐스터.'],
+['billy','storage','빌리 책장','BILLY Bookcase','길리스 룬드그렌',1979,'',['IKEA'],'장식 없는 직사각 프레임과 높이 조절 선반.'],
+['carlton','storage','칼튼 책장','Carlton Room Divider','에토레 소트사스',1981,'',['Memphis Milano'],'토템이나 사람 형상처럼 사선 선반이 뻗은 다색 라미네이트 구조물.'],
+['bookworm','storage','북웜','Bookworm','론 아라드',1993,'',['Kartell'],'벽 위를 구불구불 기어가는 한 줄 띠와 작은 책 받침.'],
+['gras','light','랑프 그라','Lampe Gras','베르나르-알뱅 그라',1921,'',['DCW éditions'],'둥근 관절과 곧은 팔, 납작한 원뿔 갓.'],
+['wg24','light','바우하우스 램프 (WG24)','Bauhaus Table Lamp (WG24)','빌헬름 바겐펠트·칼 야콥 유커',1924,'1923–24',['Tecnolumen'],'투명 유리 기둥과 원형 받침, 반구형 오팔 유리 갓.'],
+['anglepoise','light','앵글포이즈 램프','Anglepoise 1227','조지 카워다인',1932,'',['Anglepoise'],'팔 옆에 드러난 코일 스프링, 원하는 각도에서 멈추는 관절.'],
+['akari','light','아카리 라이트 스컬프처','Akari Light Sculptures','이사무 노구치',1951,'',['Vitra'],'얇은 종이 사이로 비치는 나선형 대나무 살, 구·원통 등 다양한 형태.'],
+['bubble','light','넬슨 버블 램프','Nelson Bubble Lamp','조지 넬슨',1952,'',['Herman Miller'],'갈비뼈 같은 와이어 선이 비치는 흰 고치 모양 펜던트.'],
+['ph','light','PH 램프 (PH5)','PH 5 Pendant','포울 헨닝센',1958,'',['Louis Poulsen'],'크기가 다른 접시형 갓이 겹쳐 전구가 어느 각도에서도 보이지 않는 펜던트.'],
+['artichoke','light','PH 아티초크','PH Artichoke','포울 헨닝센',1958,'',['Louis Poulsen'],'아티초크나 솔방울처럼 층층이 겹친 금속 잎.'],
+['arco','light','아르코','Arco','카스틸리오니 형제',1962,'',['Flos'],'구멍 뚫린 대리석 덩어리에서 크게 휘어 나온 아치, 끝의 반구 갓.'],
+['taccia','light','타치아','Taccia','카스틸리오니 형제',1962,'',['Flos'],'홈이 파인 원통 받침 위에 얹힌 넓은 유리 볼.'],
+['eclisse','light','에클리세','Eclisse','비코 마지스트레티',1965,'',['Artemide'],'구 안에 다시 회전하는 반구, 달이 가려지듯 빛이 줄어듭니다.'],
+['nessino','light','네시노','Nessino','잔카를로 마티올리',1967,'',['Artemide'],'네 장의 꽃잎이 모인 듯한 버섯 갓과 원통 줄기.'],
+['flowerpot','light','플라워팟','Flowerpot','베르너 팬톤',1968,'',['&Tradition'],'큰 반구 아래 작은 반구가 뒤집혀 붙은 형태.'],
+['panthella','light','판텔라','Panthella','베르너 팬톤',1971,'',['Louis Poulsen'],'트럼펫처럼 퍼지는 받침 위의 반구 갓.'],
+['tizio','light','티치오','Tizio','리하르트 자퍼',1972,'',['Artemide'],'검은 막대 팔과 작은 추, 끝의 작은 헤드.'],
+['atollo','light','아톨로','Atollo','비코 마지스트레티',1977,'',['Oluce'],'원통 위 원뿔, 그 위에 떠 있는 듯한 반구 갓.'],
+['tolomeo','light','톨로메오','Tolomeo','미켈레 데 루키·잔카를로 파시나',1987,'',['Artemide'],'은색 알루미늄 팔 관절에 보이는 가는 케이블.'],
+['ant','chair','앤트 체어','Ant Chair (3100)','아르네 야콥센',1952,'',['Fritz Hansen'],'개미 허리처럼 잘록하게 조인 한 장짜리 합판 셸, 가는 스틸 다리.'],
+['womb','chair','움 체어','Womb Chair','에로 사리넨',1948,'',['Knoll'],'몸을 통째로 감싸는 넓은 유리섬유 셸에 천을 씌우고, 가는 크롬 다리로 받친 라운지 체어.'],
+['lcw','chair','LCW 라운지 체어','LCW Lounge Chair','찰스 & 레이 이임스',1945,'',['Vitra','Herman Miller'],'낮게 앉는 성형 합판 좌판과 등판이 따로 떠 있고, 고무 완충재로 뼈대에 붙어 있습니다.'],
+['cesca','chair','체스카 체어 (B32)','Cesca Chair (B32)','마르셀 브로이어',1928,'',['Knoll','Thonet'],'뒷다리 없이 강관 하나가 휘어 받치는 캔틸레버 구조, 나무 테두리에 등나무를 엮은 좌판·등판.'],
+['swan','chair','스완 체어','Swan Chair','아르네 야콥센',1958,'',['Fritz Hansen'],'백조 날개처럼 위로 펼쳐진 팔걸이, 직선이 하나도 없는 곡면 셸과 회전 받침.'],
+['coconut','chair','코코넛 체어','Coconut Chair','조지 넬슨',1955,'',['Vitra'],'코코넛 껍질 조각처럼 세 꼭짓점으로 뾰족하게 펼쳐진 셸, 가는 금속 다리.'],
+['ch07','chair','셸 체어 (CH07)','Shell Chair (CH07)','한스 J. 베그너',1963,'',['Carl Hansen & Søn'],'웃는 입처럼 휜 좌판이 날개처럼 떠 있는 다리 세 개짜리 합판 라운지 체어.'],
+['mezzadro','chair','메차드로 스툴','Mezzadro','카스틸리오니 형제',1957,'',['Zanotta'],'트랙터 철제 의자를 그대로 가져온 좌석, 휜 강철 띠 하나와 나무 발받침.'],
+['bibendum','chair','비벤덤 체어','Bibendum Chair','아일린 그레이',1926,'',['ClassiCon'],'미쉐린 타이어 캐릭터처럼 튜브를 겹쳐 쌓은 둥근 등받이와 팔걸이, 크롬 다리.'],
+['tomvac','chair','톰 백','Tom Vac','론 아라드',1997,'',['Vitra'],'물결처럼 주름진 한 장짜리 플라스틱 셸.'],
+['tolix','chair','톨릭스 A 체어','Tolix Chair A','자비에 포샤르',1934,'',['Tolix'],'철판을 눌러 만든 등받이와 좌판, 쌓을 수 있게 바깥으로 벌어진 다리. 카페에서 흔히 보는 산업용 의자입니다.'],
+['chairone','chair','체어 원','Chair_One','콘스탄틴 그르치치',2004,'',['Magis'],'축구공 전개도처럼 삼각형 면을 이어 만든, 속이 비치는 알루미늄 다면체 셸.'],
+['airchair','chair','에어 체어','Air-Chair','재스퍼 모리슨',1999,'',['Magis'],'가스를 넣는 사출 성형으로 찍어낸, 속이 빈 플라스틱 의자. 가볍고 쌓을 수 있으며 야외용으로 흔합니다.'],
+['spun','chair','스펀 체어','Spun','토머스 헤더윅',2010,'',['Magis'],'팽이처럼 위아래가 대칭인 회전 성형 플라스틱 의자. 앉아서 몸을 기울이면 빙글빙글 돕니다.'],
+['bombo','chair','봄보 스툴','Bombo Stool','스테파노 조반노니',1997,'',['Magis'],'트럼펫 끝처럼 벌어진 플라스틱 좌판이 가는 크롬 기둥에 얹힌 바 스툴. 높낮이 조절이 됩니다.'],
+['proust','chair','프루스트 의자','Proust Armchair','알레산드로 멘디니',1978,'',['Cappellini','Magis'],'고전 바로크 안락의자 실루엣에 점묘화 패턴이 덮인 의자. 2011년 회전 성형 플라스틱 버전으로도 나왔습니다.'],
+['samson','chair','샘 손','Sam Son','콘스탄틴 그르치치',2015,'',['Magis'],'굵은 원통을 둥글게 말아 붙인 듯한 등받이·팔걸이, 오목한 좌판, 원기둥 다리 네 개. 낮은 회전 성형 라운지 체어입니다.'],
+['steelwood','chair','스틸우드 체어','Steelwood Chair','로낭 & 에르완 부훌렉',2008,'',['Magis'],'너도밤나무 다리·좌판에 얇은 강판을 눌러 만든 등받이가 맞물린 의자. 나무와 철의 이음매가 그대로 드러납니다.'],
+['dejavu','chair','데자뷔 스툴','Déjà-vu Stool','나오토 후카사와',2007,'',['Magis'],'원형 좌판 아래 뻗은 알루미늄 다리와 원형 발받침 고리가 단정하게 이어진 스툴. 익숙한 기본형을 금속으로 구현했습니다.'],
+['pipe','chair','파이프 체어','Pipe Chair','재스퍼 모리슨',2009,'',['Magis'],'가는 금속 관을 구부려 다리와 팔걸이를 한 번에 잇고, 얇은 합판 좌판과 둥근 등판을 얹은 간결한 의자.'],
+['stoolone','chair','스툴 원','Stool_One','콘스탄틴 그르치치',2006,'',['Magis'],'체어 원과 같은 다면체 격자 구조의 삼각형 좌판과 직선으로 뻗은 세 개의 알루미늄 다리가 특징인 스툴.'],
+['trioli','chair','트리올리','Trioli','에로 아르니오',2005,'',['Magis'],'회전 성형 플라스틱 어린이 의자. 세우는 방향에 따라 다른 높이로 앉거나 흔들 수 있습니다.'],
+['vegetal','chair','베제탈','Vegetal Chair','로낭 & 에르완 부훌렉',2008,'',['Vitra'],'나뭇가지가 자라며 엉킨 듯한 식물 줄기 모양 좌판과 등판.'],
+['tipton','chair','팁 톤','Tip Ton','바버 & 오스거비',2011,'',['Vitra'],'다리 밑면이 꺾여 있어 앞으로 9도 기울여 앉을 수 있는, 한 덩어리 플라스틱 의자.'],
+['aac','chair','어바웃 어 체어 (AAC)','About A Chair (AAC22)','헤 벨링',2010,'',['HAY'],'둥근 셸 아래 나무 다리 네 개. 요즘 카페와 사무실에서 가장 흔히 보는 의자 중 하나입니다.'],
+['masters','chair','마스터스 체어','Masters Chair','필립 스탁',2010,'',['Kartell'],'세 거장 의자(세븐·튤립·이임스)의 등받이 곡선이 얽혀 구멍 뚫린 등판을 이룹니다.'],
+['togo','chair','토고 소파','Togo','미셸 뒤카루아',1973,'',['Ligne Roset'],'프레임 없이 폼만 접어 주름진, 바닥에 낮게 깔린 애벌레 같은 소파.'],
+['camaleonda','chair','카말레온다 소파','Camaleonda','마리오 벨리니',1970,'',['B&B Italia'],'단추로 누빈 통통한 모듈 쿠션을 이어 붙여 모양을 바꾸는 소파. 2020년 다시 생산되며 유행이 됐습니다.'],
+['up5','chair','업5 체어 (마마)','Up5_6 Donna','가에타노 페셰',1969,'',['B&B Italia'],'풍만한 여성의 몸 같은 둥근 폼 의자와, 쇠공처럼 줄로 묶인 둥근 발받침.'],
+['wiggle','chair','위글 사이드 체어','Wiggle Side Chair','프랭크 게리',1972,'',['Vitra'],'골판지를 겹겹이 붙여 물결처럼 구불거리는 S자 의자. 단면에 골판지 결이 보입니다.'],
+['hangitall','storage','행잇올','Hang-It-All','찰스 & 레이 이임스',1953,'',['Vitra'],'철사 막대 끝에 알록달록한 나무 공이 달린 벽걸이 옷걸이.'],
+['ptolomeo','storage','프톨로메오 책장','Ptolomeo Bookcase','브루노 라이날디',2004,'',['Opinion Ciatti'],'세로 기둥에 숨은 받침 덕분에 책만 탑처럼 공중에 쌓여 있는 것처럼 보입니다.'],
+['stacked','storage','스택드 선반','Stacked Shelving System','JDS 아키텍츠',2008,'',['Muuto'],'크기가 다른 사각 상자를 벽돌처럼 엇갈려 쌓은 모듈 선반.'],
+['noguchi','storage','노구치 테이블','Noguchi Table','이사무 노구치',1944,'',['Herman Miller','Vitra'],'두 개의 휜 나무 다리가 맞물려 받치는 두꺼운 둥근 삼각형 유리 상판.'],
+['tuliptable','storage','튤립 테이블','Tulip Table','에로 사리넨',1957,'',['Knoll'],'꽃줄기 같은 단일 받침 위의 원형·타원형 상판. 튤립 체어와 짝을 이룹니다.'],
+['e1027','storage','E1027 사이드 테이블','E 1027 Adjustable Table','아일린 그레이',1927,'',['ClassiCon'],'바닥이 C자로 트인 크롬 강관과 높이를 바꾸는 둥근 유리 상판. 침대 위로 밀어 넣어 씁니다.'],
+['snoopy','light','스누피','Snoopy','카스틸리오니 형제',1967,'',['Flos'],'대리석 받침 위에 비스듬히 얹힌 둥근 금속 갓, 옆에서 보면 강아지 옆얼굴 같습니다.'],
+['parentesi','light','파렌테시','Parentesi','아킬레 카스틸리오니·피오 만추',1971,'',['Flos'],'천장에서 바닥까지 팽팽한 와이어에 괄호 모양 관을 끼워, 조명을 위아래로 밀어 움직입니다.'],
+['toio','light','토이오','Toio','카스틸리오니 형제',1962,'',['Flos'],'자동차 전조등을 그대로 쓴 램프, 낚싯대 고리를 따라 전선이 올라가는 가는 막대.'],
+['bourgie','light','부르지','Bourgie','페루초 라비아니',2004,'',['Kartell'],'바로크 촛대 모양 받침과 주름 갓을 투명 플라스틱으로 만든 테이블 램프.'],
+['ic','light','IC 라이트','IC Lights','마이클 아나스타시아데스',2014,'',['Flos'],'가는 황동 막대 끝에 유리 구가 균형 잡듯 얹혀 있는, 저글링하는 모습 같은 조명.'],
+['pipistrello','light','피피스트렐로','Pipistrello','가에 아울렌티',1965,'',['Martinelli Luce'],'박쥐 날개처럼 가장자리가 물결치는 흰 아크릴 갓, 높이 조절되는 망원경식 기둥.'],
+['kaiser','light','카이저 이델','Kaiser Idell','크리스티안 델',1931,'',['Fritz Hansen'],'끝이 둥글게 말린 종 모양 금속 갓, 휘어진 관 하나로 된 팔, 둥근 받침. 바우하우스 작업등입니다.'],
+['bestlite','light','베스트라이트','Bestlite BL1','로버트 더들리 베스트',1930,'',['Gubi'],'반구 갓, 관절로 꺾이는 크롬 팔과 원형 받침. 바우하우스풍 영국 작업등입니다.'],
+['beat','light','비트 라이트','Beat Pendant','톰 딕슨',2006,'',['Tom Dixon'],'인도 물항아리처럼 두드려 만든 검은 겉면과 금빛 황동 안쪽의 펜던트.'],
+['aj','light','AJ 램프','AJ Lamp','아르네 야콥센',1960,'',['Louis Poulsen'],'비스듬히 잘린 원뿔 갓, 가는 기둥, 둥근 받침.'],
+['lucellino','light','루첼리노','Lucellino','잉고 마우러',1992,'',['Ingo Maurer'],'전구에 거위 깃털 날개가 달려 날아가는 새처럼 보이는 램프.'],
+['globall','light','글로볼','Glo-Ball','재스퍼 모리슨',1998,'',['Flos'],'살짝 납작한 유백색 유리 구 하나로만 된 조명.'],
+['vertigo','light','버티고','Vertigo Pendant','콘스탕스 기세',2010,'',['Petite Friture'],'유리섬유 띠를 동심원으로 엮은 넓은 모자 모양 펜던트, 바람에 살랑입니다.'],
+['semi','light','세미 펜던트','Semi Pendant','클라우스 본데루프·토르스텐 토루프',1968,'',['Gubi'],'원을 4분의 1씩 잘라 이어 붙인 듯한 반구형 금속 갓.'],
+['marseille','light','랑프 드 마르세유','Lampe de Marseille','르 코르뷔지에',1954,'',['Nemo'],'회전하는 긴 팔 끝에 모래시계처럼 위아래로 벌어진 이중 원뿔 갓. 빛을 위아래로 동시에 보냅니다. 르 코르뷔지에가 마르세유에 지은 아파트 유니테 다비타시옹의 실내를 위해 만들었습니다.'],
+['chandigarh','chair','찬디가르 오피스 체어','Chandigarh Office Chair','피에르 잔느레',1955,'1955년경',['Cassina'],'옆에서 보면 V자로 교차하는 티크 원목 다리, 등나무를 엮은 좌판과 등판. 인도 찬디가르 행정 청사를 위해 만들었습니다.'],
+['zigzag','chair','지그재그 체어','Zig-Zag Chair','헤리트 리트벨트',1934,'',['Cassina'],'다리 없이 나무판 네 장이 옆에서 보면 Z자로 꺾여 이어진 의자.'],
+['cab','chair','캡 체어','Cab Chair','마리오 벨리니',1977,'',['Cassina'],'강철 뼈대에 두꺼운 가죽을 지퍼로 씌워, 가죽이 피부처럼 구조를 감싸는 의자.'],
+['cherner','chair','체르너 체어','Cherner Chair','노먼 체르너',1958,'',['Cherner Chair Company'],'모래시계처럼 허리가 잘록한 한 장짜리 합판 등판과 좌판, 둥글게 휜 다리.'],
+['drop','chair','드롭 체어','Drop Chair','아르네 야콥센',1958,'',['Fritz Hansen'],'물방울을 뒤집은 듯 위가 좁고 아래가 넓은 작은 셸, 가는 금속 다리 네 개.'],
+['stool60','chair','스툴 60','Stool 60','알바 알토',1933,'',['Artek'],'둥근 좌판에 L자로 휜 자작나무 다리 세 개. 겹쳐 쌓으면 나선형 탑이 됩니다.'],
+['pk22','chair','PK22','PK22','포울 키에르홀름',1956,'',['Fritz Hansen'],'납작한 스테인리스 강판 다리 위에 가죽이나 등나무를 팽팽하게 씌운 낮은 라운지 의자.'],
+['papabear','chair','파파 베어 체어','Papa Bear Chair','한스 J. 베그너',1951,'',['PP Møbler'],'곰이 팔을 벌려 안는 듯 넓게 감싸는 날개 등받이, 손바닥처럼 튀어나온 원목 팔걸이 끝.'],
+['ultrafragola','storage','울트라프라골라 거울','Ultrafragola Mirror','에토레 소트사스',1970,'',['Poltronova'],'물결치는 테두리 안에 분홍빛 조명이 켜지는 사람 키만 한 벽거울.'],
+['tmm','light','TMM 플로어 램프','TMM Floor Lamp','미겔 밀라',1961,'',['Santa & Cole'],'나무 기둥 위에 원통형 천 갓, 갓 높이를 손으로 올리고 내리는 스탠드.'],
+['bocci28','light','보치 28','Bocci 28','오메르 아르벨',2008,'',['Bocci'],'불규칙하게 부푼 투명 유리 구 안에 우윳빛 유리 확산체와 전구가 떠 있는 펜던트. 여러 개를 무리 지어 매답니다.'],
+['sarfatti2097','light','2097 샹들리에','2097 Chandelier','지노 사르파티',1958,'',['Flos'],'가운데 기둥에서 휘어져 나온 가는 금속 팔 끝마다 맨 전구가 달린 샹들리에.'],
+['grasshoppa','light','그래스호파 램프','Gräshoppa Floor Lamp','그레타 그로스만',1947,'',['Gubi'],'메뚜기 다리처럼 가늘고 긴 세 다리 위에 비스듬히 꺾인 원뿔 갓.'],
+['frisbi','light','프리스비','Frisbi','아킬레 카스틸리오니',1978,'',['Flos'],'가는 와이어 세 가닥에 넓은 흰 원반이 매달리고, 그 가운데 위쪽에 반짝이는 작은 금속 갓이 달린 펜던트.'],
+['vpglobe','light','VP 글로브','VP Globe','베르너 팬톤',1969,'',['Verpan'],'투명 아크릴 구 안에 여러 겹의 둥근 반사판이 떠 있는 펜던트.'],
+['mouille','light','세르주 무이 3암 램프','Serge Mouille Three-Arm Lamp','세르주 무이',1953,'',['Editions Serge Mouille'],'가는 검은 팔 세 개 끝마다 곤충 껍질 같은 비대칭 금속 갓이 달린 조명.']
+];
+
+const CREDIT={"thonet14": {"a": "Holger.Ellgaard", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Michael_Thonet_14.jpg"}, "redblue": {"a": "Ellywa", "l": "Public domain", "p": "https://commons.wikimedia.org/wiki/File:Rietveld_chair_1.JPG"}, "wassily": {"a": "Borowski", "l": "Public domain", "p": "https://commons.wikimedia.org/wiki/File:Bauhaus_Chair_Breuer.png"}, "lc4": {"a": "", "l": "", "p": ""}, "barcelona": {"a": "Luistxo", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Barcelona_chair,_Guggenheim_Bilbao.jpg"}, "paimio": {"a": "Modulor", "l": "CC0", "p": "https://commons.wikimedia.org/wiki/File:Paimio_2.png"}, "standard": {"a": "Mishimishimishi", "l": "Public domain", "p": "https://commons.wikimedia.org/wiki/File:Chair_by_Jean_Prouv%C3%A9_for_Vitra.jpeg"}, "wishbone": {"a": "Hans Wegner", "l": "CC BY 4.0", "p": "https://commons.wikimedia.org/wiki/File:Hans_J_Wegner_Wishbone_Chair.jpg"}, "diamond": {"a": "Sandstein", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Diamond_Chair_-_Harry_Bertoia,_MNAM.jpg"}, "butterfly": {"a": "tomislav medak", "l": "CC BY 2.0", "p": "https://commons.wikimedia.org/wiki/File:Tabouret_Butterfly_(4958243953).jpg"}, "series7": {"a": "Holger.Ellgaard", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Jacobsen,_7an.jpg"}, "eameslounge": {"a": "Sonett72", "l": "Public domain", "p": "https://commons.wikimedia.org/wiki/File:Eameslounch.jpg"}, "tulip": {"a": "Holger Ellgaard", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Saarinen_Tulpanstolen.jpg"}, "superleggera": {"a": "Sailko", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Gio_ponti_per_cassina,_sedia_superleggera,_1957.JPG"}, "egg": {"a": "Nasjonalmuseet", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Egg_chair_-_Arne_Jacobsen_(1958).jpg"}, "panton": {"a": "sailko", "l": "CC BY 2.5", "p": "https://commons.wikimedia.org/wiki/File:Ngv_design,_verner_panton,_panton_chair,_1960_02.JPG"}, "ball": {"a": "TheInstructionMaster", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Ball_chair.png"}, "aeron": {"a": "Brooklyn Museum", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Aeron_chair_Brooklyn_Museum.jpg"}, "ghost": {"a": "", "l": "", "p": ""}, "esu": {"a": "14GTR", "l": "CC0", "p": "https://commons.wikimedia.org/wiki/File:Eames_storage_unit_ESU_421-C,_V%26A_London_02.jpg"}, "606": {"a": "Vitsoe", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:606-Universal-Shelving-System.jpg"}, "usm": {"a": "", "l": "", "p": ""}, "componibili": {"a": "Mediatrotter", "l": "CC BY 4.0", "p": "https://commons.wikimedia.org/wiki/File:Kartell_Componibili_(wei%C3%9F).jpg"}, "utensilo": {"a": "Calle del Pez", "l": "CC0", "p": "https://commons.wikimedia.org/wiki/File:Detalle_de_interior_con_planta_y_estanter%C3%ADa_mueble.jpg"}, "boby": {"a": "Sailko", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Joe_cesare_colombo_per_bieffeplast_spa.,_trolley_boby,_1970_ca.jpg"}, "billy": {"a": "Nathan Kramer", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Billy_Bookcase_(cropped).jpg"}, "carlton": {"a": "Sailko", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Ettore_sottsass_per_memphis_srl.,_libreria_carlton,_milano_1981.jpg"}, "bookworm": {"a": "14GTR", "l": "CC0", "p": "https://commons.wikimedia.org/wiki/File:Bookworm_and_Bofinger_chairs,_V%26A_London.jpg"}, "anglepoise": {"a": "", "l": "", "p": ""}, "akari": {"a": "Heartleafphilodendron", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Akari_light_sculptures.png"}, "bubble": {"a": "stef yau from Seattle, USA", "l": "CC BY 2.0", "p": "https://commons.wikimedia.org/wiki/File:Bubble_lamp_-_George_Nelson.jpg"}, "ph": {"a": "Holger Ellgaard", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:PH-Lampan_1.jpg"}, "artichoke": {"a": "Bengt Oberger", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Kotte_Poul_Henningsen.JPG"}, "arco": {"a": "", "l": "", "p": ""}, "taccia": {"a": "Achille & Pier Giacomo Castiglioni", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Castiglioni_brothers_-_Lampada_Taccia.jpg"}, "eclisse": {"a": "Camillo Frigeni", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Eclisse_Magistretti.jpg"}, "nessino": {"a": "Sandra Fauconnier", "l": "CC BY 4.0", "p": "https://commons.wikimedia.org/wiki/File:Orange_Nessino_table_lamp_by_Artemide_04.jpg"}, "flowerpot": {"a": "Neoclassicism Enthusiast", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Flowerpot_VP9_lamps,_by_Verner_Panton_for_%26TRADITION,_polycarbonate_and_steel,_at_sale_at_The_Edit_shop_(Strada_Icoanei_no._20),_Bucharest,_Romania.jpg"}, "tizio": {"a": "Richard Sapper", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Lampe_Tizio_von_Richard_Sapper.jpg"}, "tolomeo": {"a": "Sailko", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Michele_de_lucchi_e_giancarlo_fassina_per_artemide,_lampada_da_tavolo_tolomeo,_1987.jpg"}, "wg24": {"a": "sailko", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Tischlampe_di_Carl_Jakob_Jucker_(left,_1923-24)_e_di_Wilhelm_Wagenfeld_(right,_1924).JPG"}, "string": {"a": "Jos", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Nisse_string-system-designer.jpg"}, "ant": {"a": "Nasjonalmuseet", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Ant_Chair_Arne_Jacobsen_(1952).jpg"}, "womb": {"a": "Sailko", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Eero_saarinen_per_knoll_international_inc.,_sedia_womb_(ventre,_modello_70),_new_york_1947-48_(1959_ca.).jpg"}, "lcw": {"a": "Hiart", "l": "CC0", "p": "https://commons.wikimedia.org/wiki/File:LCW_(Lounge_Chair_Wood)_Chair_by_Charles_and_Ray_Eames,_Honolulu_Museum_of_Art_4410.1.JPG"}, "swan": {"a": "sailko", "l": "CC BY 2.5", "p": "https://commons.wikimedia.org/wiki/File:Ngv_design,_arne_jacobsen,_swan_chair,_1958.JPG"}, "coconut": {"a": "Sailko", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:George_nelson_per_herman_miller_inc.,_coconut_chair,_zeeland_MI_1955.jpg"}, "mezzadro": {"a": "Holger.Ellgaard", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Mezzadro_1957.jpg"}, "tomvac": {"a": "sailko", "l": "CC BY 2.5", "p": "https://commons.wikimedia.org/wiki/File:Ngv_design,_ron_arad,_tom_vac_chair,_1997.JPG"}, "chairone": {"a": "Sailko", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Konstantin_grcic_per_magis_spa.,_sedia_chair_one,_2004.jpg"}, "vegetal": {"a": "Jl FilpoC", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Silla_vegetal,_Ronan_y_Erwan_Bouroullec.jpg"}, "togo": {"a": "Ligne Roset Deutschland", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Ligne_Roset_TOGO_.jpg"}, "camaleonda": {"a": "Alexgni", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Camaleonda-modular-sofa_10068.jpg"}, "wiggle": {"a": "Sandra Fauconnier", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Frank_Gehry_-_1972_-_Wiggle_Side_Chair.png"}, "hangitall": {"a": "apartment therapy", "l": "CC BY-SA 2.0", "p": "https://commons.wikimedia.org/wiki/File:Eames.jpg"}, "noguchi": {"a": "lartnouveauenfrance", "l": "CC BY 2.0", "p": "https://commons.wikimedia.org/wiki/File:Isamu_Noguchi,_Coffee_table,_1959_(5646039032).jpg"}, "e1027": {"a": "User:Clubmarx", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Eileen-gray-e1027-table.jpg"}, "bourgie": {"a": "Sailko", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Ferruccio_laviani_per_kartell_spa.,_lampada_da_tavolo_bourgie,_2004.jpg"}, "kaiser": {"a": "", "l": "", "p": ""}, "aj": {"a": "Christos Vittoratos", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Lamp_arne-jacobsen.jpg"}, "globall": {"a": "JT at JMLtd", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Glo-ball_designed_by_Jasper_Morrison.jpg"}, "parentesi": {"a": "Paolo Mazzoleni", "l": "CC BY 2.0", "p": "https://www.flickr.com/photos/paolomazzoleni/106236028/"}, "cesca": {"a": "Holger Ellgaard", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:Breuer_chair_2008_2.jpg"}, "ch07": {"a": "janneth. from Nyköping, Sweden", "l": "CC BY 2.0", "p": "https://commons.wikimedia.org/wiki/File:Shell_chair_(Hans_J._Wegner).jpg"}, "atollo": {"a": "", "l": "", "p": ""}, "pipistrello": {"a": "Sailko", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Gae_aulenti_per_martinelli_luce,_lampada_da_tavolo_popistrello,_1967.jpg"}, "dsw": {"a": "", "l": "", "p": ""}, "tolix": {"a": "Ditigibt", "l": "Public domain", "p": "https://commons.wikimedia.org/wiki/File:Chaise_A,_TOLIX,_Xavier_Pouchard.jpeg"}, "up5": {"a": "Paul Lowry", "l": "CC BY 2.0", "p": "https://commons.wikimedia.org/wiki/File:Gaetano_Pesce_Up_chair_and_ottoman_(1969).jpg"}, "aac": {"a": "Maria Schonemann", "l": "Unsplash License", "p": "https://unsplash.com/photos/a-lamp-on-a-table-dqjeASM4Lps?utm_source=design_eye_training&utm_medium=referral", "u": "https://unsplash.com/@mlux_?utm_source=design_eye_training&utm_medium=referral"}, "tuliptable": {"a": "", "l": "", "p": ""}, "bibendum": {"a": "", "l": "", "p": ""}, "tipton": {"a": "", "l": "", "p": ""}, "masters": {"a": "", "l": "", "p": ""}, "ptolomeo": {"a": "", "l": "", "p": ""}, "stacked": {"a": "", "l": "", "p": ""}, "gras": {"a": "", "l": "", "p": ""}, "panthella": {"a": "", "l": "", "p": ""}, "snoopy": {"a": "", "l": "", "p": ""}, "toio": {"a": "", "l": "", "p": ""}, "ic": {"a": "", "l": "", "p": ""}, "bestlite": {"a": "", "l": "", "p": ""}, "beat": {"a": "", "l": "", "p": ""}, "lucellino": {"a": "", "l": "", "p": ""}, "vertigo": {"a": "", "l": "", "p": ""}, "semi": {"a": "", "l": "", "p": ""}, "marseille": {"a": "", "l": "", "p": ""}, "chandigarh": {"a": "Pedja Hadži-Manović (Phadzim), P! Galerie", "l": "CC BY 4.0", "p": "https://commons.wikimedia.org/wiki/File:Pierre_Jeanneret_Chair_PJ-SI-28-B.jpg"}, "zigzag": {"a": "Sailko", "l": "CC BY 3.0", "p": "https://commons.wikimedia.org/wiki/File:Gerrit_rietveld,_sedia_zigzag,_1932-34,_01.jpg"}, "cab": {"a": "Cassina", "l": "CC0", "p": "https://commons.wikimedia.org/wiki/File:Sedia_cab_anteprima.jpg"}, "drop": {"a": "Theredmonkey", "l": "CC BY-SA 3.0", "p": "https://commons.wikimedia.org/wiki/File:The_Drop_by_Arne_Jacobsen.jpg"}, "stool60": {"a": "Gotogo", "l": "CC0", "p": "https://commons.wikimedia.org/wiki/File:Alvar_Aalto._Stool_60.jpg"}, "papabear": {"a": "작자 미상", "l": "Public domain", "p": "https://commons.wikimedia.org/wiki/File:Hans_J._Wegner%27s_Papa_Bear_Chair.jpg"}, "ultrafragola": {"a": "Manuelarosi", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Ultrafragola.jpg"}, "grasshoppa": {"a": "Netraasmiles", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Grasshopper-floor-lamp-01.jpg"}, "airchair": {"a": "IBOSIO", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Air_chair-edit-1-2018.jpg"}, "spun": {"a": "IBOSIO", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Spun_magis_red_wiki.jpg"}, "bombo": {"a": "IBOSIO", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Bombo_wikipedia.jpg"}, "proust": {"a": "Sdkb", "l": "CC BY-SA 4.0", "p": "https://commons.wikimedia.org/wiki/File:Alessandro_Mendini%27s_%22Poltrona_di_Proust%22_chair_at_Museum_of_Italian_Design.jpg"}, "steelwood": {"a": "renaissancechambara", "l": "CC BY 2.0", "p": "https://www.flickr.com/photos/39435232@N00/3354927108"}, "samson": {"a": "", "l": "", "p": ""}, "dejavu": {"a": "", "l": "", "p": ""}, "pipe": {"a": "", "l": "", "p": ""}, "stoolone": {"a": "", "l": "", "p": ""}, "trioli": {"a": "", "l": "", "p": ""}, "vpglobe": {"a": "ezioman", "l": "CC BY 2.0", "p": "https://commons.wikimedia.org/wiki/File:Globe_lamp_-_Verner_Panton.jpg"}, "cherner": {"a": "", "l": "", "p": ""}, "pk22": {"a": "", "l": "", "p": ""}, "tmm": {"a": "", "l": "", "p": ""}, "bocci28": {"a": "", "l": "", "p": ""}, "sarfatti2097": {"a": "", "l": "", "p": ""}, "frisbi": {"a": "", "l": "", "p": ""}};
+
+const ITEMS=RAW.map(([id,c,n,en,d,y,ys,b,spot])=>({id,c,n,en,d,y,ys:ys||String(y),b,spot})).sort((a,b)=>a.y-b.y);
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const credit=id=>{const c=CREDIT[id];if(!c||!c.p||userPhotos[id])return '';if(c.p.includes('unsplash.com'))return `<p class="cr">Photo by <a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.a)}</a> on <a href="${esc(c.p)}" target="_blank" rel="noopener">Unsplash</a></p>`;return `<p class="cr">사진 <a href="${esc(c.p)}" target="_blank" rel="noopener">${esc(c.a)} · ${esc(c.l)} · ${c.p.includes('flickr.com')?'플릭커':'위키미디어 커먼즈'}</a></p>`};
+const imgSearch=i=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(i.en+' '+i.b[0]);
+
+/* ---------- state ---------- */
+let userPhotos={},photos={};
+const HOTLINK={aac:"https://images.unsplash.com/photo-1667322460204-3553eab6827e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTUxOTkwfDB8MXxzZWFyY2h8MTF8fGhheSUyMGFib3V0JTIwYSUyMGNoYWlyfGVufDB8fHx8MTc5NjMwMDY1N3ww&ixlib=rb-4.1.0&q=80&w=900"};
+const BUILT=Object.fromEntries(Object.keys(CREDIT).map(k=>[k,HOTLINK[k]||'photos/'+k+'.jpg']));
+function mergePhotos(){photos={...BUILT,...userPhotos}}
+mergePhotos();
+
+let prog={items:{},best:0};
+let db=null,assets=null,uid=null,canUpload=false,progRef=null;
+try{const s=JSON.parse(localStorage.getItem('dat-prog')||'null');if(s&&s.items)prog=s}catch(e){}
+const opt={mode:'look',cat:'all'};
+const mastered=id=>(prog.items[id]?.s||0)>=2;
+const statusMark=id=>{
+  const p=prog.items[id];
+  if(p?.s>=2)return '<span class="mk" title="익힘 (2회 연속 정답)" aria-label="익힘">●</span>';
+  if(p?.w>0&&!p.s)return '<span class="mk w" title="오답 기록 있음" aria-label="오답 기록">×</span>';
+  return '';
+};
+const statusLabel=id=>{
+  const p=prog.items[id];
+  if(p?.s>=2)return `익힘 · ${p.s}회 연속 정답`;
+  if(p?.w>0)return `복습 필요 · 오답 ${p.w}회`;
+  if(p?.s===1)return '학습 중 · 1회 정답';
+  return '';
+};
+
+let saving=null;
+function saveProg(){
+  try{localStorage.setItem('dat-prog',JSON.stringify(prog))}catch(e){}
+  if(!progRef)return;
+  clearTimeout(saving);saving=setTimeout(()=>{progRef.set(prog).catch(()=>{})},800);
+}
+
+/* ---------- screens ---------- */
+let cur='home',dPrev='designers',dCur=null,colMode='designer',lastStudy='eras';
+const scrollMem={};
+function show(id,restore=false){
+  if(cur&&cur!==id)scrollMem[cur]=window.scrollY;
+  for(const s of ['home','play','result','album','designers','eras','words','designer'])$(s).hidden=s!==id;
+  document.body.dataset.screen=id;
+  document.body.dataset.fromPlay=(id==='designer'&&dPrev==='play')?'1':'';
+  cur=id;
+  if(['eras','designers','words'].includes(id))lastStudy=id;
+  const tabId=['eras','designers','words','designer'].includes(id)?'study':id;
+  document.querySelectorAll('.tabbar button').forEach(b=>b.dataset.go===tabId?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(id==='home')renderHome();
+  if(id==='album')renderAlbum();
+  if(id==='designers')renderDesigners();
+  if(id==='eras')renderEras();
+  if(id==='words')renderWords();
+  window.scrollTo(0,restore?(scrollMem[id]||0):0);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(!g)return;
+  if(g.dataset.go==='play'){if(g.closest('.tabbar')&&G&&G.i<G.qs.length&&G.hearts>0&&cur!=='result'&&!G.done)show('play');else start()}else if(g.dataset.go==='study')show(lastStudy);else show(g.dataset.go);
+});
+
+function catChips(el,selected,attr){
+  el.innerHTML=[['all','전체'],...Object.entries(CAT)].map(([k,l])=>`<button data-${attr}="${k}" aria-pressed="${selected===k}">${l}</button>`).join('');
+}
+
+let orbId=null;
+function renderHome(){
+  $('objCount').textContent=ITEMS.length+' objects';
+  const ph=Object.keys(photos);
+  if(!orbId||!photos[orbId])orbId=ph[Math.floor(Math.random()*ph.length)];
+  $('orb').innerHTML=orbId?`<img src="${esc(photos[orbId])}" alt="">`:'';
+  $('stPhoto').textContent=Object.keys(photos).length;
+  $('stPhotoSub').textContent=`전체 ${ITEMS.length}점 중`;
+  $('stMaster').textContent=ITEMS.filter(i=>mastered(i.id)).length;
+  $('stBest').textContent=prog.best||0;
+  catChips($('cats'),opt.cat,'cat');
+  const pn=opt.mode==='words'?TERMS.length:roundPool().length;
+  $('poolNote').textContent=pn===0?'이 조건에 맞는 문제가 없어요. 다른 분야를 골라 주세요.':pn<N?`이 조건으로는 ${pn}문제로 진행해요.`:'';
+  $('start').disabled=pn===0;
+  document.querySelectorAll('.mode').forEach(b=>{
+    const on=b.dataset.mode===opt.mode;
+    b.setAttribute('aria-pressed',on);
+    b.querySelector('i').textContent=on?'●':'○';
+  });
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){opt.mode=b.dataset.mode;renderHome()}});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){opt.cat=b.dataset.cat;renderHome()}});
+
+/* ---------- game ---------- */
+const N=10,HEARTS=3;
+let G=null,lastMiss=[];
+function weight(id){const p=prog.items[id];if(!p)return 3;return Math.max(1,3+p.w*2-p.s*1.5)}
+function pickItems(pool,n){
+  const out=[],left=[...pool];
+  while(out.length<n&&left.length){
+    const tot=left.reduce((a,i)=>a+weight(i.id),0);let r=Math.random()*tot,k=0;
+    for(;k<left.length;k++){r-=weight(left[k].id);if(r<=0)break}
+    out.push(left.splice(Math.min(k,left.length-1),1)[0]);
+  }
+  return out;
+}
+function factKinds(it){
+  const nm=(it.n+' '+it.en).toLowerCase();
+  const hasD=it.d.split(/[·&\s]+/).filter(w=>w.length>=2).some(w=>nm.includes(w.toLowerCase()));
+  const hasB=it.b.some(b=>nm.includes(b.toLowerCase().split(' ')[0]));
+  const kinds=['y','m'];
+  if(!hasD)kinds.push('d');
+  if(!hasB)kinds.push('b');
+  return kinds;
+}
+function roundPool(){
+  return ITEMS.filter(i=>(opt.cat==='all'||i.c===opt.cat)&&(opt.mode!=='look'||photos[i.id])&&(opt.mode!=='era'||ERA[i.m]));
+}
+function makeQ(it,mode,idx=0){
+  let kind;
+  const fk=factKinds(it).filter(k=>k!=='m'||ERA[it.m]);
+  const anyFact=()=>fk[Math.floor(Math.random()*fk.length)];
+  if(mode==='look')kind=photos[it.id]?'pic':'clue';
+  else if(mode==='era')kind=ERA[it.m]?'m':anyFact();
+  else if(mode==='facts')kind=anyFact();
+  else kind=(idx%2===0&&photos[it.id])?'pic':anyFact(); /* mix: 사진 문제와 사실 문제를 번갈아 */
+
+  let right,cands,ask;
+  if(kind==='pic'||kind==='clue'){
+    right=it.n;
+    cands=ITEMS.filter(i=>i.id!==it.id&&i.c===it.c).map(i=>i.n);
+    ask=kind==='pic'?'이 제품의 이름은?':'이렇게 생긴 제품은?';
+  }else if(kind==='d'){
+    right=it.d;
+    cands=[...new Set(ITEMS.map(i=>i.d))].filter(d=>d!==it.d);
+    ask='디자이너는 누구일까요?';
+  }else if(kind==='m'){
+    right=ERA[it.m].n;
+    const near=ERAS.filter(e=>e.k!==it.m).sort((a,b)=>Math.abs(a.i-ERA[it.m].i)-Math.abs(b.i-ERA[it.m].i));
+    cands=shuffle(near.slice(0,6)).map(e=>e.n);
+    ask='어느 디자인 사조에 속할까요?';
+  }else if(kind==='b'){
+    right=it.b[0];
+    cands=[...new Set(ITEMS.flatMap(i=>i.b))].filter(b=>!it.b.includes(b));
+    ask='대표 생산 브랜드는?';
+  }else{
+    right=it.ys;
+    cands=[...new Set(ITEMS.filter(i=>Math.abs(i.y-it.y)>=6).map(i=>i.ys))];
+    ask='디자인된 해는?';
+  }
+  /* 같은 축의 보기만, 정답·중복 제외. 모자라면 같은 축의 전체 목록에서 보충 */
+  let pickC=[...new Set(cands)].filter(c=>c&&c!==right);
+  if(pickC.length<3){
+    const wide=kind==='pic'||kind==='clue'?ITEMS.map(i=>i.n):kind==='d'?ITEMS.map(i=>i.d):kind==='b'?ITEMS.flatMap(i=>i.b):kind==='m'?ERAS.map(e=>e.n):ITEMS.map(i=>i.ys);
+    for(const w of shuffle([...new Set(wide)]))if(pickC.length<3&&w&&w!==right&&!pickC.includes(w)&&!(kind==='b'&&it.b.includes(w)))pickC.push(w);
+  }
+  let opts=shuffle([right,...shuffle(pickC).slice(0,3)]);
+  if(kind==='y')opts.sort((a,b)=>parseInt(a)-parseInt(b));
+  return {it,kind,right,opts,ask};
+}
+function start(customPool){
+  const isCustom=Array.isArray(customPool)&&customPool.length>0;
+  if(opt.mode==='words'||(isCustom&&customPool[0].t)){
+    const tp=isCustom?customPool:TERMS.map(t=>({id:'w:'+t.id,t}));
+    const pk=isCustom?shuffle(tp).slice(0,N):pickItems(tp,N);
+    G={qs:pk.map(o=>makeTermQ(o.t)),i:0,score:0,hearts:HEARTS,combo:0,miss:[],ok:0,answered:false};
+    show('play');drawQ();return;
+  }
+  const pool=isCustom?customPool.filter(i=>opt.mode!=='look'||photos[i.id]):roundPool();
+  if(!pool.length)return show('home');
+  const picked=isCustom?shuffle(pool).slice(0,N):pickItems(pool,Math.min(N,pool.length));
+  G={qs:picked.map((it,k)=>makeQ(it,opt.mode,k)),i:0,score:0,hearts:HEARTS,combo:0,miss:[],ok:0,answered:false};
+  show('play');drawQ();
+}
+$('start').onclick=()=>start();
+$('again').onclick=()=>start();
+$('retryMiss').onclick=()=>{if(lastMiss.length)start(lastMiss)};
+
+const quitDlg=$('quitDlg');
+$('quit').onclick=()=>{
+  if(!G||(G.i===0&&!G.answered))return show('home');
+  const answered=G.i+(G.answered?1:0);
+  $('qDlgSub').textContent=`지금까지 ${answered}문제를 풀었습니다. 학습 기록은 자동 저장됩니다.`;
+  quitDlg.showModal();
+};
+$('qKeep').onclick=()=>quitDlg.close();
+$('qFinish').onclick=()=>{quitDlg.close();finish()};
+$('qHome').onclick=()=>{quitDlg.close();if(G){if(G.score>(prog.best||0)){prog.best=G.score;saveProg()}lastMiss=[...new Set(G.miss)].map(id=>id.startsWith('w:')?{id,t:termById[id.slice(2)]}:byId[id])}show('home')};
+quitDlg.addEventListener('click',e=>{if(e.target===quitDlg)quitDlg.close()});
+
+const heart=f=>`<i class="${f?'on':''}"></i>`;
+function hud(){
+  $('hearts').innerHTML='<span class="lbl" aria-hidden="true">LIVES</span>'+Array.from({length:HEARTS},(_,k)=>heart(k<G.hearts)).join('');
+  $('hearts').setAttribute('aria-label',`남은 기회 ${G.hearts}번`);
+  $('prog').style.width=(G.i/G.qs.length*100)+'%';
+  $('score').textContent=String(G.score).padStart(4,'0');
+  $('combo').textContent=G.combo>=2?`${G.combo} streak +${G.combo*20}`:'';
+  const pad=n=>String(n).padStart(2,'0');
+  $('qn').textContent=`Question ${pad(Math.min(G.i+1,G.qs.length))} / ${pad(G.qs.length)}`;
+}
+function clueHTML(it){
+  return `<div class="stage void clue"><p class="cap">Shape clue — ${CAT[it.c]}</p><p>${esc(it.spot)}</p></div>`;
+}
+function stageHTML(q){
+  const it=q.it;
+  if(q.kind==='pic')return `<div class="stage"><img src="${esc(photos[it.id])}" alt="맞혀야 할 제품 사진" data-fallback-clue="${it.id}"></div>`;
+  if(q.kind==='clue')return clueHTML(it);
+  if(photos[it.id])return `<div class="stage"><img src="${esc(photos[it.id])}" alt="${esc(it.n)} 사진"></div><div class="namecap"><p class="cap m">${CAT[it.c]}</p><h2>${esc(it.n)}</h2><p class="cap m">${esc(it.en)}</p></div>`;
+  return `<div class="stage namecard"><p class="cap m">${CAT[it.c]}</p><h2>${esc(it.n)}</h2><p class="cap m">${esc(it.en)}</p><p class="hint">${esc(it.spot)}</p></div>`;
+}
+function drawQ(){
+  const q=G.qs[G.i];hud();$('fb').innerHTML='';
+  $('card').innerHTML=`<h2 class="qtitle"><span>○</span>${q.ask}</h2>`+(q.t?termStage(q):stageHTML(q))+`
+    <div class="opts">${q.opts.map((o,k)=>`<button class="opt${q.kind==='tdef'?' long':''}" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span>${esc(o)}</span><span class="s"></span></button>`).join('')}</div>`;
+}
+
+/* graceful image fallback (e.g. when opened offline without local photos/) */
+document.addEventListener('error',e=>{
+  const img=e.target;if(img.tagName!=='IMG')return;
+  if(img.dataset.fallbackClue){
+    const it=byId[img.dataset.fallbackClue];
+    if(it&&G&&G.qs[G.i]?.it.id===it.id){
+      G.qs[G.i].kind='clue';
+      const qt=$('card').querySelector('.qtitle');
+      if(qt)qt.innerHTML='<span>○</span>이렇게 생긴 제품은?';
+      img.parentElement.outerHTML=clueHTML(it);
+      return;
+    }
+  }
+  const box=img.parentElement;
+  img.remove();
+  if(box&&box.classList.contains('ph')&&!box.textContent.trim())box.textContent='NO PHOTO';
+  if(box&&box.classList.contains('th')){box.classList.add('empty');box.innerHTML='NO<br>PHOTO'}
+  if(box&&box.classList.contains('prev'))box.textContent='NO PHOTO YET';
+  if(box&&box.classList.contains('fb-thumb'))box.remove();
+},true);
+
+$('card').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||G.answered)return;
+  G.answered=true;
+  const q=G.qs[G.i],pick=q.opts[+b.dataset.k],ok=pick===q.right;
+  document.querySelectorAll('.opt').forEach(x=>{
+    x.disabled=true;
+    const o=q.opts[+x.dataset.k];
+    if(o===q.right){x.classList.add('right');x.querySelector('.s').textContent='✓'}
+    else if(x===b){x.classList.add('wrong');x.querySelector('.s').textContent='✕'}
+    else x.classList.add('dim');
+  });
+  const pkey=q.t?'w:'+q.t.id:q.it.id;
+  const p=prog.items[pkey]||(prog.items[pkey]={s:0,w:0});
+  if(ok){G.combo++;G.ok++;const add=100+(G.combo>=2?G.combo*20:0);G.score+=add;p.s++}
+  else{G.combo=0;G.hearts--;p.s=0;p.w++;G.miss.push(pkey);try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}
+  if(G.score>(prog.best||0))prog.best=G.score;
+  saveProg();
+  if(q.t){const t=q.t,last=G.i>=G.qs.length-1||G.hearts<=0;
+    $('fb').innerHTML=`<div class="fb"><p class="res cap">${ok?'정답입니다':G.hearts<=0?'세 번 틀려 라운드가 끝났어요':'이번엔 오답이에요'}</p><p class="cap m">${TCAT[t.c]}</p><h3 style="margin-top:6px">${esc(t.n)}</h3><p class="meta">${esc(t.o)}</p><p class="spot">${esc(t.def)}</p>${t.rel.length?`<div class="wrel">${t.rel.filter(id=>byId[id]).map(id=>`<button class="chip" data-photo="${id}">${photos[id]?`<i><img src="${esc(photos[id])}" alt=""></i>`:''}${esc(byId[id].n)}</button>`).join('')}</div>`:''}<div class="row"><span></span><button class="blk" id="next">${G.hearts<=0?'결과 보기':last?'Results':'Next'} <span aria-hidden="true">›</span></button></div>${G.hearts<=0?'<p class="cap m endnote">세 번 틀려서 이 문제로 라운드가 끝나요.</p>':''}</div>`;
+    hud();$('next').focus({preventScroll:true});$('fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});return;}
+  const it=q.it,last=G.i>=G.qs.length-1||G.hearts<=0;
+  const showThumb=q.kind==='clue'&&photos[it.id];
+  $('fb').innerHTML=`<div class="fb">
+    <p class="res cap">${ok?'정답입니다':G.hearts<=0?'세 번 틀려 라운드가 끝났어요':'이번엔 오답이에요'}</p>
+    <div class="${showThumb?'fb-head':''}">
+      <div>
+        <h3>${esc(it.n)}</h3>
+        <div class="dnames">${dlinks(it.d)}</div>
+        ${eraLink(it)}
+        <p class="meta">${it.ys} · ${esc(it.b.join(', '))}</p>
+      </div>
+      ${showThumb?`<div class="fb-thumb plate"><img src="${esc(photos[it.id])}" alt="${esc(it.n)} 사진"></div>`:''}
+    </div>
+    ${(q.kind!=='clue'||showThumb)&&photos[it.id]?credit(it.id):''}${q.kind==='clue'?'':`<p class="spot">${esc(it.spot)}</p>`}
+    <div class="row">
+      <button class="ul" data-photo="${it.id}">자세히 보기</button>
+      <button class="blk" id="next">${G.hearts<=0?'결과 보기':last?'Results':'Next'} <span aria-hidden="true">›</span></button>
+    </div>${G.hearts<=0?'<p class="cap m endnote">세 번 틀려서 이 문제로 라운드가 끝나요.</p>':''}</div>`;
+  hud();
+  $('next').focus({preventScroll:true});
+  $('fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+});
+
+$('fb').addEventListener('click',e=>{
+  if(e.target.closest('#next')){
+    G.answered=false;G.i++;
+    if(G.i>=G.qs.length||G.hearts<=0)finish();
+    else{drawQ();window.scrollTo(0,0)}
+  }
+  const ph=e.target.closest('[data-photo]');
+  if(ph)openSheet(ph.dataset.photo);
+  if(e.target.closest('[data-go-words]')){dPrev='play';show('words')}
+});
+
+/* desktop keyboard shortcuts in play screen */
+document.addEventListener('keydown',e=>{
+  if(cur!=='play'||!G||sheet.open||quitDlg.open||e.metaKey||e.ctrlKey||e.altKey)return;
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA')return;
+  if(!G.answered){
+    const map={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3};
+    const k=map[e.key.toLowerCase()];
+    if(k!==undefined){
+      const btn=$('card').querySelector(`.opt[data-k="${k}"]`);
+      if(btn){e.preventDefault();btn.click()}
+    }
+  }else if(e.key==='Enter'||e.key===' '){
+    const act=document.activeElement;
+    if(!act||act===document.body||act.id==='next'){
+      const nxt=$('next');
+      if(nxt){e.preventDefault();nxt.click()}
+    }
+  }
+});
+
+function finish(){
+  if(!G)return show('home');
+  G.done=true;
+  const answered=G.i+(G.answered?1:0);G.answered=false;
+  if(G.score>(prog.best||0)){prog.best=G.score;saveProg()}
+  $('rScore').textContent=G.score;
+  $('rTitle').textContent=G.hearts<=0?'세 번 틀려서 라운드가 끝났어요':G.ok===G.qs.length?'한 문제도 안 틀렸어요':'한 판 끝';
+  $('rSub').textContent=`${G.hearts<=0?`${G.qs.length}문제 중 ${answered}번째에서 종료 · `:''}${answered}문제 중 ${G.ok}개 정답 · 익힌 제품 ${ITEMS.filter(i=>mastered(i.id)).length} / ${ITEMS.length}`;
+  lastMiss=[...new Set(G.miss)].map(id=>id.startsWith('w:')?{id,t:termById[id.slice(2)]}:byId[id]);
+  $('rMiss').innerHTML=lastMiss.length
+    ?lastMiss.map(it=>it.t?`<li><button class="miss-btn" data-term><span class="th empty">TERM</span><span><b>${esc(it.t.n)}</b><small>${esc(it.t.o)} · ${TCAT[it.t.c]}</small></span><span class="arr" aria-hidden="true">›</span></button></li>`:`<li><button class="miss-btn" data-id="${it.id}">
+        <span class="th${photos[it.id]?'':' empty'}">${photos[it.id]?`<img src="${esc(photos[it.id])}" alt="">`:'NO<br>PHOTO'}</span>
+        <span><b>${esc(it.n)}</b><small>${esc(it.d)} · ${it.ys} · ${esc(it.b[0])}</small></span>
+        <span class="arr" aria-hidden="true">›</span></button></li>`).join('')
+    :'<li class="none">틀린 제품이 없습니다.</li>';
+  $('retryMiss').hidden=!lastMiss.length;
+  $('retryMiss').textContent=`틀린 ${lastMiss.length}문제 다시 풀기`;
+  show('result');
+}
+$('rMiss').addEventListener('click',e=>{const b=e.target.closest('.miss-btn');if(!b)return;if(b.hasAttribute('data-term'))show('words');else openSheet(b.dataset.id)});
+
+/* ---------- designers ---------- */
+const DES=new Map();
+for(const it of ITEMS)for(const n of it.d.split('·').map(s=>s.trim())){if(!DES.has(n))DES.set(n,[]);DES.get(n).push(it)}
+const dlinks=d=>d.split('·').map(s=>s.trim()).map(n=>`<button class="dlink" data-designer="${esc(n)}"><u>${esc(n)}</u><span aria-hidden="true">${DES.get(n).length}점 →</span></button>`).join('');
+const yrs=l=>{const a=l.map(i=>i.y);const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?String(lo):lo+'–'+hi};
+const thumbsHTML=l=>`<span class="thumbs">${l.slice(0,3).map(i=>`<i>${photos[i.id]?`<img src="${esc(photos[i.id])}" alt="" loading="lazy">`:''}</i>`).join('')}</span>`;
+let dSort='count';
+function renderDesigners(){
+  let list=[...DES.entries()];
+  if(dSort==='count')list.sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],'ko'));
+  if(dSort==='name')list.sort((a,b)=>a[0].localeCompare(b[0],'ko'));
+  if(dSort==='year')list.sort((a,b)=>Math.min(...a[1].map(i=>i.y))-Math.min(...b[1].map(i=>i.y)));
+  $('dCount').textContent=DES.size+' designers';
+  document.querySelectorAll('[data-dsort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dsort===dSort));
+  $('dList').innerHTML=list.map(([n,l])=>`<li><button class="drow" data-designer="${esc(n)}"><span><b>${esc(n)}</b><small>${l.length} work${l.length>1?'s':''} · ${yrs(l)}</small></span>${thumbsHTML(l)}</button></li>`).join('');
+}
+$('dSort').addEventListener('click',e=>{const b=e.target.closest('[data-dsort]');if(b){dSort=b.dataset.dsort;renderDesigners()}});
+function openDesigner(n){
+  const l=DES.get(n);if(!l)return;
+  if(cur!=='designer')dPrev=cur;dCur=n;colMode='designer';$('dDesc').hidden=true;
+  $('dName').textContent=n;
+  $('dMeta').textContent=`${l.length} work${l.length>1?'s':''} · ${yrs(l)} · ${[...new Set(l.flatMap(i=>i.b))].join(', ')}`;
+  $('dWorks').textContent=[...new Set(l.map(i=>CAT[i.c]))].join(' · ');
+  $('dBackLabel').textContent={play:'Back to question',result:'Results',album:'Album',designers:'Designers',eras:'Eras',words:'Glossary',home:'Home'}[dPrev]||'Back';
+  $('dGrid').innerHTML=l.map(it=>`<button class="tile" data-id="${it.id}"><span class="top"><span class="n">${it.y} — ${CAT[it.c]}</span>${statusMark(it.id)}</span><span class="ph">${photos[it.id]?`<img src="${esc(photos[it.id])}" alt="" loading="lazy">`:'NO PHOTO'}</span><span class="nm">${esc(it.n)}</span></button>`).join('');
+  show('designer');
+}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-designer]');if(!d)return;if(sheet.open)sheet.close();openDesigner(d.dataset.designer)});
+$('dBack').onclick=()=>show(dPrev,true);
+$('dGrid').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)openSheet(t.dataset.id)});
+
+
+/* ---------- eras (design movements) ---------- */
+const ERAS=[
+['bentwood','산업화·벤트우드','1850–1910년대','증기로 나무를 휘고 부품을 규격화해 가구를 처음 대량생산한 시기. 분해 배송과 조립의 시작.'],
+['destijl','데 스테일','1917–1931','네덜란드에서 시작된 운동. 수직·수평선과 빨강·파랑·노랑 원색, 검정·흰색만으로 형태를 짰습니다.'],
+['bauhaus','바우하우스','1919–1933','독일의 디자인 학교. 장식을 빼고 강관·유리 같은 산업 재료와 기본 도형으로 대량생산할 수 있는 형태를 찾았습니다.'],
+['intl','국제주의 모더니즘','1920–1950년대','르 코르뷔지에·미스 반 데어 로에 같은 건축가들이 이끈 흐름. 크롬 강관과 가죽, 구조를 드러내는 간결한 형태.'],
+['industrial','인더스트리얼','1920–1930년대','공장·작업실을 위해 만든 금속 작업등과 의자. 관절·스프링·철판 같은 기능 부품이 그대로 드러납니다.'],
+['nordic','북유럽 모던','1930–1970년대','덴마크·핀란드·스웨덴. 자작나무·합판 같은 따뜻한 재료, 장인의 손맛, 몸에 맞춘 곡선.'],
+['midcentury','미드센추리 모던','1940–1960년대','전후 미국 중심. 성형 합판·유리섬유·플라스틱 같은 새 재료로 만든 가볍고 낙관적인 대량생산 가구.'],
+['japan','일본 모던','1950년대','서구 모더니즘의 재료·기술과 일본 전통 공예·형태감이 만난 디자인.'],
+['italian','이탈리안 모던','1950–1970년대','밀라노 중심. 기술 실험과 조형미, 기성 부품을 재치 있게 다시 쓰는 감각(카스틸리오니 등).'],
+['pop','팝·스페이스 에이지','1960–1970년대','플라스틱과 선명한 색, 둥글고 부푼 형태. 우주 시대의 낙관과 놀이 감각.'],
+['system','기능주의·시스템 가구','1960년대–','모듈을 늘리고 줄이며 오래 쓰는 선반·수납 시스템. "더 적게, 그러나 더 좋게".'],
+['postmodern','포스트모던','1970–1990년대','기능주의에 반발해 색, 장식, 유머, 뜻밖의 재료를 되살린 흐름. 멤피스 그룹이 대표적입니다.'],
+['contemporary','컨템포러리','1990년대–현재','새 공법(사출·주조·디지털 설계)과 고전의 재해석, 인체공학과 일상의 쓰임을 중시하는 지금의 디자인.']
+].map(([k,n,span,desc],i)=>({k,n,span,desc,i}));
+const ERA=Object.fromEntries(ERAS.map(e=>[e.k,e]));
+const MOV={thonet14:'bentwood',redblue:'destijl',wassily:'bauhaus',lc4:'intl',barcelona:'intl',paimio:'nordic',standard:'intl',wishbone:'nordic',dsw:'midcentury',diamond:'midcentury',butterfly:'japan',series7:'nordic',eameslounge:'midcentury',tulip:'midcentury',superleggera:'italian',egg:'nordic',panton:'pop',ball:'pop',aeron:'contemporary',ghost:'contemporary',string:'nordic',esu:'midcentury','606':'system',usm:'system',componibili:'pop',utensilo:'pop',boby:'pop',billy:'system',carlton:'postmodern',bookworm:'contemporary',gras:'industrial',wg24:'bauhaus',anglepoise:'industrial',akari:'japan',bubble:'midcentury',ph:'nordic',artichoke:'nordic',arco:'italian',taccia:'italian',eclisse:'italian',nessino:'pop',flowerpot:'pop',panthella:'pop',tizio:'italian',atollo:'italian',tolomeo:'contemporary',ant:'nordic',womb:'midcentury',lcw:'midcentury',cesca:'bauhaus',swan:'nordic',coconut:'midcentury',ch07:'nordic',mezzadro:'italian',bibendum:'intl',tomvac:'contemporary',tolix:'industrial',chairone:'contemporary',airchair:'contemporary',spun:'contemporary',bombo:'contemporary',proust:'postmodern',samson:'contemporary',steelwood:'contemporary',dejavu:'contemporary',pipe:'contemporary',stoolone:'contemporary',trioli:'contemporary',vegetal:'contemporary',tipton:'contemporary',aac:'contemporary',masters:'contemporary',togo:'pop',camaleonda:'italian',up5:'pop',wiggle:'postmodern',hangitall:'midcentury',ptolomeo:'contemporary',stacked:'contemporary',noguchi:'midcentury',tuliptable:'midcentury',e1027:'intl',snoopy:'italian',parentesi:'italian',toio:'italian',bourgie:'contemporary',ic:'contemporary',pipistrello:'italian',kaiser:'bauhaus',bestlite:'industrial',beat:'contemporary',aj:'nordic',lucellino:'contemporary',globall:'contemporary',vertigo:'contemporary',semi:'nordic',marseille:'intl',chandigarh:'intl',zigzag:'destijl',cab:'italian',cherner:'midcentury',drop:'nordic',stool60:'nordic',pk22:'nordic',papabear:'nordic',ultrafragola:'postmodern',tmm:'midcentury',bocci28:'contemporary',sarfatti2097:'italian',grasshoppa:'midcentury',frisbi:'italian',vpglobe:'pop',mouille:'midcentury'};
+for(const it of ITEMS)it.m=MOV[it.id]||'contemporary';
+const eraLink=it=>`<button class="elink" data-era="${it.m}"><span>사조</span><u>${esc(ERA[it.m].n)}</u><span aria-hidden="true">${ERA[it.m].span} →</span></button>`;
+function renderEras(){
+  $('eCount').textContent=ERAS.length+' movements';
+  $('eList').innerHTML=ERAS.map(e=>{const l=ITEMS.filter(i=>i.m===e.k);return `<li><button class="erow" data-era="${e.k}">
+    <span class="eyr">${e.span}</span><span><b>${esc(e.n)}</b><small>${esc(e.desc)}</small><em>${l.length} work${l.length>1?'s':''}</em></span>${thumbsHTML(l)}</button></li>`}).join('');
+}
+function openEra(k){
+  const e=ERA[k];if(!e)return;
+  const l=ITEMS.filter(i=>i.m===k);
+  if(cur!=='designer')dPrev=cur;dCur=k;colMode='era';
+  $('dName').textContent=e.n;
+  $('dMeta').textContent=`${e.span} · ${l.length} work${l.length>1?'s':''}`;
+  $('dDesc').textContent=e.desc;$('dDesc').hidden=false;
+  $('dWorks').textContent='Movement';
+  $('dBackLabel').textContent={play:'Back to question',result:'Results',album:'Album',designers:'Designers',eras:'Eras',words:'Glossary',home:'Home'}[dPrev]||'Back';
+  $('dGrid').innerHTML=l.map(it=>`<button class="tile" data-id="${it.id}"><span class="top"><span class="n">${it.y}</span>${statusMark(it.id)}</span><span class="ph">${photos[it.id]?`<img src="${esc(photos[it.id])}" alt="" loading="lazy">`:'NO PHOTO'}</span><span class="nm">${esc(it.n)}</span></button>`).join('');
+  show('designer');
+}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-era]');if(!d)return;if(sheet.open)sheet.close();openEra(d.dataset.era)});
+
+
+/* ---------- terms (glossary) ---------- */
+const TCAT={brand:'브랜드',media:'잡지·기관·행사',material:'소재·공법',form:'형태·구조',space:'공간·인테리어',arch:'건축·건축가',idea:'개념·양식'};
+/* [id, category, term, original, definition, related product ids] */
+const TERMS=[
+['artemide','brand','아르테미데','Artemide','1960년 밀라노에서 설립된 이탈리아 조명 브랜드. 티치오, 톨로메오, 에클리세, 네시노 같은 테이블 램프로 유명합니다.',['tizio','tolomeo','eclisse','nessino']],
+['flos','brand','플로스','Flos','1962년 이탈리아에서 설립된 조명 브랜드. 카스틸리오니 형제의 아르코·타치아·스누피·토이오를 생산합니다.',['arco','taccia','snoopy','toio','globall','ic']],
+['cassina','brand','카시나','Cassina','1927년 설립된 이탈리아 가구 회사. 르 코르뷔지에·리트벨트 같은 거장의 작품을 공식 복각하는 컬렉션으로 유명합니다.',['lc4','redblue','superleggera']],
+['knoll','brand','놀','Knoll','1938년 미국에서 설립된 가구 회사. 미스 반 데어 로에, 브로이어, 사리넨, 베르토이아의 모더니즘 가구를 생산합니다.',['barcelona','wassily','tulip','womb','diamond']],
+['hermanmiller','brand','허먼 밀러','Herman Miller','미국 가구 회사. 이임스 부부와 조지 넬슨의 미드센추리 가구, 에어론 같은 사무용 의자로 유명합니다.',['eameslounge','aeron','bubble','noguchi']],
+['vitra','brand','비트라','Vitra','1950년 설립된 스위스 가구 회사. 유럽에서 이임스·넬슨 제품을 생산하며, 비트라 캠퍼스와 디자인 뮤지엄을 운영합니다.',['panton','dsw','tipton','vegetal','tomvac']],
+['fritzhansen','brand','프리츠 한센','Fritz Hansen','1872년 설립된 덴마크 가구 회사. 아르네 야콥센의 세븐·에그·스완·앤트 체어를 생산합니다.',['series7','egg','swan','ant']],
+['louispoulsen','brand','루이스 폴센','Louis Poulsen','덴마크 조명 회사. 포울 헨닝센의 PH 시리즈, 판텔라, AJ 램프를 생산합니다.',['ph','artichoke','panthella','aj']],
+['kartell','brand','카르텔','Kartell','1949년 설립된 이탈리아 브랜드. 플라스틱을 고급 가구 재료로 끌어올렸습니다.',['ghost','componibili','bourgie','masters','bookworm']],
+['artek','brand','아르텍','Artek','1935년 알바·아이노 알토 등이 헬싱키에 세운 핀란드 가구 회사. 알토의 합판 가구를 생산합니다.',['paimio']],
+['carlhansen','brand','칼 한센 앤 선','Carl Hansen & Søn','1908년 설립된 덴마크 가구 회사. 한스 J. 베그너의 의자를 대표적으로 생산합니다.',['wishbone','ch07']],
+['magis','brand','마지스','Magis','1976년 설립된 이탈리아 가구 브랜드. 플라스틱·금속 주조 같은 산업 공법으로 현대 디자이너와 협업합니다.',['chairone','stoolone','airchair','spun','bombo','proust','samson','steelwood','dejavu','pipe','trioli']],
+['zanotta','brand','자노타','Zanotta','1954년 설립된 이탈리아 가구 회사. 카스틸리오니 형제의 메차드로를 생산합니다.',['mezzadro']],
+['bbitalia','brand','비앤비 이탈리아','B&B Italia','1966년 설립된 이탈리아 가구 회사(당시 C&B Italia). 업5, 카말레온다 같은 폼 소파·의자로 유명합니다.',['up5','camaleonda']],
+['gubi','brand','구비','Gubi','덴마크 가구·조명 브랜드. 베스트라이트, 세미 펜던트 같은 숨은 고전을 다시 생산합니다.',['bestlite','semi']],
+['hay','brand','헤이','HAY','2002년 코펜하겐에서 설립된 덴마크 브랜드. 합리적인 가격의 현대 가구로 카페·사무실에서 흔히 보입니다.',['aac']],
+['muuto','brand','무토','Muuto','2006년 설립된 덴마크 디자인 브랜드. 새로운 북유럽 디자인을 내세웁니다.',['stacked']],
+['ligneroset','brand','리네 로제','Ligne Roset','프랑스 가구 회사. 토고 소파로 가장 잘 알려져 있습니다.',['togo']],
+['domus','media','도무스','Domus','1928년 지오 폰티가 밀라노에서 창간한 건축·디자인 잡지. 이탈리아 디자인을 세계에 알린 대표 매체입니다.',['superleggera']],
+['casabella','media','카사벨라','Casabella','1928년 밀라노에서 창간된 이탈리아 건축 잡지. 도무스와 함께 이탈리아 모더니즘을 이끈 매체입니다.',[]],
+['salone','media','살로네 델 모빌레','Salone del Mobile','1961년 시작해 매년 4월 밀라노에서 열리는 세계 최대 가구 박람회. 시내 곳곳의 전시와 묶어 밀라노 디자인 위크라고 부릅니다.',[]],
+['compasso','media','황금콤파스상','Compasso d\'Oro','1954년 제정된 이탈리아의 대표 디자인상. 에클리세·아톨로·톨로메오가 받았습니다.',['eclisse','atollo','tolomeo']],
+['bauhausschool','media','바우하우스 (학교)','Bauhaus','1919년 발터 그로피우스가 독일 바이마르에 세운 미술·디자인 학교. 1933년 문을 닫았지만 현대 디자인 교육의 원형이 되었습니다.',['wassily','wg24','cesca','kaiser']],
+['moma','media','뉴욕 현대미술관','MoMA','뉴욕의 현대미술관. 디자인 컬렉션으로 유명하며, 1948년 저가 가구 공모전에서 이임스의 셸 의자가 출발했습니다.',['dsw']],
+['memphis','media','멤피스 그룹','Memphis Group','1981년 에토레 소트사스가 이끈 밀라노의 디자이너 모임. 원색과 장난스러운 형태로 포스트모던 디자인을 상징합니다.',['carlton']],
+['cranbrook','media','크랜브룩 아카데미','Cranbrook Academy of Art','미국 미시간의 미술 학교. 찰스 이임스, 에로 사리넨, 해리 베르토이아가 이곳에서 만나 함께 작업했습니다.',['womb','diamond','lcw']],
+['bentwood','material','벤트우드','Bentwood','증기로 원목을 부드럽게 만든 뒤 틀에 대고 휘는 공법. 19세기 토넷이 산업화했습니다.',['thonet14']],
+['tubular','material','강관','Tubular steel','속이 빈 강철 파이프. 1920년대 바우하우스에서 가볍고 튼튼한 가구 재료로 쓰기 시작했습니다.',['wassily','cesca','lc4','barcelona']],
+['plywood','material','성형 합판','Moulded plywood','얇은 나무판을 겹겹이 접착해 틀에 눌러 곡면으로 만든 합판. 북유럽·미드센추리 가구의 핵심 재료입니다.',['lcw','series7','paimio','butterfly','ant','eameslounge']],
+['fiberglass','material','유리섬유','Fibreglass','유리 섬유를 수지로 굳힌 복합 재료. 가볍고 곡면을 자유롭게 만들 수 있어 1950–60년대 셸 의자에 쓰였습니다.',['dsw','tulip','ball','womb']],
+['injection','material','사출 성형','Injection moulding','녹인 플라스틱을 금형에 주입해 한 번에 찍어내는 공법. 플라스틱 의자의 대량생산을 가능하게 했습니다.',['panton','ghost','componibili','tipton','airchair','bombo']],
+['gasinjection','material','가스 사출 성형','Gas-assisted injection moulding','플라스틱을 사출하는 도중 불활성 가스를 불어넣어 두꺼운 부분의 속을 비우는 공법. 무게를 줄이고 휘어짐을 막아, 굵은 다리도 가볍게 만들 수 있습니다.',['airchair']],
+['rotomould','material','회전 성형','Rotational moulding','플라스틱 가루를 넣은 금형을 천천히 돌리며 가열해 속이 빈 큰 덩어리를 만드는 공법. 이음매 없이 두꺼운 야외용·어린이용 가구에 씁니다.',['spun','proust','samson','trioli']],
+['diecast','material','다이캐스팅','Die casting','녹인 금속을 금형에 부어 굳히는 주조 공법. 복잡한 형태를 금속 한 덩어리로 만들 수 있습니다.',['chairone','stoolone']],
+['cane','material','케인 (등나무 엮기)','Cane webbing','등나무 껍질을 가늘게 쪼개 엮은 좌판·등판. 가볍고 통기성이 좋습니다.',['cesca','thonet14','superleggera']],
+['papercord','material','페이퍼 코드','Paper cord','종이를 꼬아 만든 끈. 덴마크 의자의 좌판을 손으로 엮을 때 씁니다.',['wishbone']],
+['veneer','material','무늬목','Veneer','원목을 아주 얇게 켠 판. 합판이나 MDF 겉면에 붙여 나뭇결을 보여 줍니다.',['eameslounge','billy']],
+['laminate','material','라미네이트','Laminate','종이·수지를 압착한 표면재를 붙인 판재. 색과 무늬를 자유롭게 넣을 수 있습니다.',['carlton']],
+['powdercoat','material','분체도장','Powder coating','가루 도료를 정전기로 붙인 뒤 열로 구워 굳히는 금속 도장. 단단하고 색이 고릅니다.',['usm','tolix']],
+['marble','material','카라라 대리석','Carrara marble','이탈리아 카라라 지방에서 나는 흰 대리석. 무게와 고급스러움을 위해 조명 받침에 쓰입니다.',['arco','snoopy']],
+['washi','material','와시 (화지)','Washi','닥나무 등으로 만든 일본 전통 종이. 빛을 부드럽게 퍼뜨립니다.',['akari']],
+['shell','form','셸','Shell','좌판과 등판이 한 덩어리 곡면으로 이어진 의자 몸체. 다리·받침을 따로 붙입니다.',['dsw','tulip','series7','egg','aac']],
+['stacking','form','스태킹','Stacking','같은 의자를 여러 개 겹쳐 쌓을 수 있는 구조. 공공 공간에서 보관이 쉽습니다. 선반 모듈을 위아래로 포개 쌓는 수납 가구에도 씁니다.',['series7','panton','tolix','ant','airchair','stool60','stacked']],
+['cantilever','form','캔틸레버','Cantilever','한쪽 끝만 고정되고 반대쪽은 공중에 뜬 구조. 의자에서는 뒷다리 없이 꺾인 프레임이 몸을 받칩니다.',['cesca','panton','wiggle']],
+['modular','form','모듈 가구','Modular furniture','같은 규격의 단위를 늘리고 줄여 조합하는 가구. 공간과 필요에 맞게 구성을 바꿀 수 있습니다.',['usm','606','componibili','string','stacked','camaleonda']],
+['chaise','form','셰이즈 롱','Chaise longue','다리를 뻗고 기대어 쉬는 긴 의자. 프랑스어로 "긴 의자"라는 뜻입니다.',['lc4']],
+['ottoman','form','오토만','Ottoman','발을 올려놓는 쿠션 받침. 라운지 체어와 짝으로 나오는 경우가 많습니다.',['eameslounge','up5']],
+['pedestal','form','페데스탈 받침','Pedestal base','다리 여러 개 대신 기둥 하나로 받치는 구조. 사리넨이 "다리의 숲"을 없애려고 썼습니다.',['tulip','tuliptable']],
+['swivel','form','회전 받침','Swivel base','좌석이 돌아가도록 만든 받침. 라운지 체어와 사무용 의자에 쓰입니다.',['egg','swan','ball','eameslounge','aeron']],
+['pendant','form','펜던트','Pendant','천장에서 줄이나 관으로 매달아 내리는 조명.',['ph','artichoke','semi','vertigo','beat','bubble']],
+['tasklamp','form','태스크 램프','Task lamp','책상 위 작업 자리에 빛을 모으도록 팔·갓의 각도를 조절할 수 있는 램프.',['anglepoise','tizio','tolomeo','bestlite','kaiser']],
+['floorlamp','form','플로어 램프','Floor lamp','바닥에 세우는 키 큰 조명.',['arco','toio','ic','parentesi']],
+['uplight','form','간접 조명','Indirect lighting','빛을 벽이나 천장에 비춰 반사된 빛으로 공간을 밝히는 방식. 눈부심 없이 부드럽습니다.',['taccia','toio']],
+['glare','form','눈부심 (글레어)','Glare','광원이 눈에 직접 보여 생기는 불편함. PH 램프의 겹친 갓은 이를 없애려고 설계됐습니다.',['ph','artichoke']],
+['openplan','space','오픈 플랜','Open plan','벽으로 나누지 않고 거실·주방·식당을 하나로 튼 평면. 모더니즘 주택에서 널리 퍼졌습니다.',[]],
+['herringbone','space','헤링본','Herringbone','직사각형 나무 조각을 엇갈려 지그재그로 까는 바닥 패턴. 청어 뼈를 닮아 붙은 이름입니다.',[]],
+['chevron','space','셰브론','Chevron','조각 끝을 사선으로 잘라 맞대어 V자가 이어지는 바닥 패턴. 엇갈리는 헤링본과 구분됩니다.',[]],
+['terrazzo','space','테라초','Terrazzo','대리석·돌 조각을 시멘트나 수지에 섞어 굳힌 뒤 갈아 낸 바닥·상판 재료.',[]],
+['wainscoting','space','웨인스코팅','Wainscoting','벽 아랫부분(또는 전체)에 나무 판이나 몰딩을 덧대는 벽 마감.',[]],
+['niche','space','니치','Niche','벽을 오목하게 파서 만든 수납·장식 공간.',[]],
+['builtin','space','빌트인','Built-in','벽이나 공간에 고정해 짜 넣은 가구·가전.',[]],
+['divider','space','룸 디바이더','Room divider','벽 대신 공간을 나누는 가구나 칸막이. 양쪽에서 쓸 수 있는 선반 형태가 많습니다.',['carlton','usm']],
+['unite','arch','유니테 다비타시옹','Unité d\'Habitation','르 코르뷔지에가 1952년 프랑스 마르세유에 지은 337세대 콘크리트 아파트. 굵은 필로티 위에 건물을 띄우고 상점·호텔·옥상 수영장과 유치원까지 넣어 \'수직 도시\'라 불렸습니다. 랑프 드 마르세유가 이 건물을 위해 만들어졌습니다.',['marseille']],
+['savoye','arch','빌라 사보아','Villa Savoye','르 코르뷔지에가 1931년 파리 근교 푸아시에 지은 주택. 필로티, 옥상 정원, 자유로운 평면, 가로로 긴 띠창, 자유로운 입면이라는 \'근대 건축 5원칙\'을 그대로 보여 주는 교과서 같은 집입니다.',['lc4']],
+['chandigarhcity','arch','찬디가르','Chandigarh','1950년대 르 코르뷔지에가 계획한 인도 펀자브주의 새 수도. 사촌 피에르 잔느레가 현장을 맡아 관청·대학의 의자와 책상 수천 점을 현지 티크와 등나무로 디자인했습니다.',['chandigarh']],
+['barcelonapav','arch','바르셀로나 파빌리온','Barcelona Pavilion','1929년 바르셀로나 만국박람회의 독일관. 미스 반 데어 로에가 릴리 라이히와 함께 대리석·유리·크롬 기둥으로 벽이 흐르듯 이어지는 공간을 만들었고, 바르셀로나 체어도 이곳을 위해 디자인됐습니다. 박람회 후 철거됐다가 1986년 다시 지어졌습니다.',['barcelona']],
+['tugendhat','arch','투겐트하트 저택','Villa Tugendhat','미스 반 데어 로에가 1930년 체코 브르노에 지은 주택. 통유리 거실, 오닉스 벽, 크롬 기둥이 있고 바르셀로나 체어를 비롯한 미스의 강관 가구가 함께 놓였습니다.',['barcelona']],
+['bauhausdessau','arch','바우하우스 데사우 교사','Bauhaus Dessau','발터 그로피우스가 1926년 독일 데사우에 지은 바우하우스 학교 건물. 유리 커튼월 공방동이 유명하고, 마르셀 브로이어의 강관 가구가 강당과 실내에 쓰였습니다.',['wassily','wg24']],
+['schroder','arch','리트벨트 슈뢰더 하우스','Rietveld Schröder House','헤리트 리트벨트가 1924년 네덜란드 위트레흐트에 지은 데 스테일 주택. 원색 선과 면이 겹치는 외관, 칸막이를 밀어 방을 바꾸는 2층 평면으로 레드 앤 블루 체어를 건물로 옮긴 듯합니다.',['redblue','zigzag']],
+['paimiosan','arch','파이미오 요양원','Paimio Sanatorium','알바 알토가 1933년 핀란드 파이미오에 지은 결핵 요양원. 환자가 숨쉬기 편한 각도의 파이미오 체어를 비롯해 조명·세면대·문손잡이까지 환자를 위해 디자인했습니다.',['paimio']],
+['viipuri','arch','비푸리 도서관','Viipuri Library','알바 알토가 1935년 비푸리(지금의 러시아 비보르크)에 지은 도서관. 물결치는 나무 천장의 강당으로 유명하고, 스툴 60이 이 도서관을 위해 만들어졌습니다.',['stool60']],
+['sasroyal','arch','SAS 로열 호텔','SAS Royal Hotel','아르네 야콥센이 1960년 코펜하겐에 지은 호텔. 건물부터 에그·스완·드롭 체어, AJ 램프, 커트러리까지 모두 디자인한 총체 예술의 대표 사례입니다. 원형이 남은 606호가 유명합니다.',['egg','swan','drop','aj']],
+['e1027house','arch','E-1027 빌라','E-1027','아일린 그레이가 장 바도비치와 함께 1929년 남프랑스 해안에 지은 집. 침대 위로 밀어 넣는 E1027 테이블 같은 가구를 집에 맞춰 만들었습니다. 나중에 르 코르뷔지에가 허락 없이 벽화를 그려 갈등을 빚었습니다.',['e1027','bibendum']],
+['twa','arch','TWA 비행 센터','TWA Flight Center','에로 사리넨이 설계해 1962년 뉴욕 JFK 공항에 문을 연 터미널. 날개를 편 새 같은 콘크리트 곡면이 튤립 체어의 조형과 닮았습니다. 지금은 TWA 호텔로 쓰입니다.',['tulip','tuliptable','womb']],
+['eameshouse','arch','이임스 하우스','Eames House (Case Study House No. 8)','찰스와 레이 이임스가 1949년 로스앤젤레스에 지은 집이자 작업실. 공장에서 파는 철골·유리·색 패널을 조립해 지었고, 이임스 스토리지 유닛과 같은 조형 언어를 보여 줍니다.',['esu','hangitall']],
+['casestudy','arch','케이스 스터디 하우스','Case Study Houses','1945–1966년 미국 잡지 «아츠 앤드 아키텍처»가 건축가들에게 맡겨 지은 실험 주택 프로그램. 값싸고 빨리 짓는 전후 모던 주택의 본보기가 됐습니다. 이임스 하우스가 8번입니다.',['esu']],
+['pirelli','arch','피렐리 타워','Pirelli Tower','지오 폰티가 엔지니어 피에르 루이지 네르비와 함께 1960년 밀라노에 세운 가늘고 날렵한 고층 빌딩. 가벼움을 추구한 폰티의 태도가 같은 시기의 수페르레제라 의자에도 이어집니다.',['superleggera']],
+['vitracampus','arch','비트라 캠퍼스','Vitra Campus','1981년 화재 후 독일 바일암라인의 비트라 공장 부지에 유명 건축가들이 지은 건물 모음. 프랭크 게리의 비트라 디자인 뮤지엄(1989), 자하 하디드의 소방서(1993), 안도 다다오의 회의관 등이 있습니다.',['wiggle']],
+['orsay','arch','오르세 미술관','Musée d\'Orsay','파리의 옛 기차역을 미술관으로 바꾼 곳. 1986년 가에 아울렌티가 실내를 설계했습니다.',['pipistrello']],
+['corbu','arch','르 코르뷔지에','Le Corbusier','스위스 태생 프랑스 건축가(1887–1965). 근대 건축 5원칙과 모뒬로르를 만들었고, 사촌 피에르 잔느레·샤를로트 페리앙과 LC 가구 시리즈를 디자인했습니다.',['lc4','marseille']],
+['mies','arch','미스 반 데어 로에','Ludwig Mies van der Rohe','독일 태생 건축가(1886–1969). 바우하우스의 마지막 교장을 지냈고, 유리와 철골로 된 간결한 건축과 바르셀로나 체어로 유명합니다. "적을수록 많다"는 말로 알려졌습니다.',['barcelona']],
+['gropius','arch','발터 그로피우스','Walter Gropius','독일 건축가(1883–1969). 1919년 바우하우스를 세운 사람으로, 예술과 기술·공예를 하나로 가르치는 교육을 시작했습니다.',['wassily','wg24']],
+['aalto','arch','알바 알토','Alvar Aalto','핀란드 건축가(1898–1976). 자작나무를 휘는 기술로 파이미오 체어와 스툴 60을 만들었고, 1935년 가구 회사 아르텍을 함께 세웠습니다.',['paimio','stool60']],
+['jacobsen','arch','아르네 야콥센','Arne Jacobsen','덴마크 건축가(1902–1971). SAS 로열 호텔처럼 건물과 가구·조명을 함께 디자인했고, 앤트·세븐·에그·스완 체어를 남겼습니다.',['ant','series7','egg','swan','aj']],
+['saarinen','arch','에로 사리넨','Eero Saarinen','핀란드 태생 미국 건축가(1910–1961). TWA 비행 센터와 세인트루이스 게이트웨이 아치를 설계했고, 튤립·움 체어를 디자인했습니다.',['tulip','womb','tuliptable']],
+['ponti','arch','지오 폰티','Gio Ponti','이탈리아 건축가(1891–1979). 1928년 잡지 «도무스»를 창간했고, 피렐리 타워와 초경량 의자 수페르레제라를 남겼습니다.',['superleggera']],
+['rietveld','arch','헤리트 리트벨트','Gerrit Rietveld','네덜란드 가구 장인이자 건축가(1888–1964). 데 스테일의 핵심 인물로, 레드 앤 블루 체어와 슈뢰더 하우스를 만들었습니다.',['redblue','zigzag']],
+['gray','arch','아일린 그레이','Eileen Gray','아일랜드 태생 디자이너이자 건축가(1878–1976). 옻칠 공예로 시작해 강관 가구와 E-1027 빌라를 남겼습니다.',['e1027','bibendum']],
+['perriand','arch','샤를로트 페리앙','Charlotte Perriand','프랑스 디자이너이자 건축가(1903–1999). 르 코르뷔지에의 아틀리에에서 LC 가구를 함께 만들었고, 일본에 머물며 일본 공예와 모더니즘을 잇는 작업을 했습니다.',['lc4']],
+['jeanneret','arch','피에르 잔느레','Pierre Jeanneret','스위스 건축가(1896–1967), 르 코르뷔지에의 사촌이자 동업자. 15년 넘게 인도에 머물며 찬디가르 건설을 이끌었습니다.',['chandigarh','lc4']],
+['breuer','arch','마르셀 브로이어','Marcel Breuer','헝가리 태생 건축가(1902–1981). 바우하우스에서 자전거 핸들에서 착안한 강관 가구를 처음 만들었고, 미국에서 뉴욕 휘트니 미술관(1966) 등을 설계했습니다.',['wassily','cesca']],
+['gehry','arch','프랭크 게리','Frank Gehry','캐나다 태생 미국 건축가(1929년생). 빌바오 구겐하임 미술관처럼 구겨진 듯한 금속 곡면 건축으로 유명하며, 골판지 가구 위글 체어를 디자인했습니다.',['wiggle']],
+['aulenti','arch','가에 아울렌티','Gae Aulenti','이탈리아 건축가(1927–2012). 오르세 미술관 실내 설계와 피피스트렐로 램프로 유명합니다.',['pipistrello']],
+['pilotis','arch','필로티','Pilotis','건물을 기둥으로 땅에서 들어 올려 1층을 비우는 방식. 르 코르뷔지에가 근대 건축의 원칙으로 내세웠고, 유니테 다비타시옹과 빌라 사보아에서 볼 수 있습니다.',['marseille']],
+['fivepoints','arch','근대 건축 5원칙','Five Points of Architecture','르 코르뷔지에가 1927년 정리한 원칙. 필로티, 옥상 정원, 자유로운 평면, 가로로 긴 띠창, 자유로운 입면. 철근 콘크리트 기둥이 하중을 받으니 벽이 자유로워졌다는 생각입니다.',['lc4']],
+['modulor','arch','모뒬로르','Modulor','르 코르뷔지에가 1940년대 만든 비례 체계. 사람 키와 황금비를 바탕으로 한 치수를 건물·가구에 썼고, 유니테 다비타시옹이 이 치수로 지어졌습니다.',['marseille']],
+['intlstyle','arch','국제주의 양식','International Style','1932년 뉴욕 현대미술관 전시에서 붙은 이름. 장식 없는 흰 벽, 평평한 지붕, 띠창, 철골과 유리로 된 근대 건축을 말합니다.',['barcelona','lc4']],
+['fff','idea','형태는 기능을 따른다','Form follows function','건축가 루이스 설리번이 1896년 쓴 말. 모양은 쓰임에서 나와야 한다는 모더니즘의 원칙이 되었습니다.',[]],
+['lessismore','idea','적을수록 많다','Less is more','미스 반 데어 로에의 좌우명으로 알려진 말. 덜어 낼수록 본질이 드러난다는 미니멀한 태도입니다.',['barcelona']],
+['lessbetter','idea','더 적게, 그러나 더 좋게','Weniger, aber besser','디터 람스의 디자인 철학. 꼭 필요한 것만 남기되 오래 쓸 수 있게 잘 만들자는 뜻입니다.',['606']],
+['gesamt','idea','총체 예술','Gesamtkunstwerk','건물부터 가구·조명·식기까지 하나의 작품처럼 통합해 디자인하는 방식. 야콥센의 SAS 로열 호텔이 대표적입니다.',['egg','swan','aj']],
+['readymade','idea','레디메이드','Ready-made','이미 있는 기성품을 가져와 새 맥락에 쓰는 방식. 트랙터 의자와 자동차 전조등을 쓴 카스틸리오니 작품이 예입니다.',['mezzadro','toio']],
+['artnouveau','idea','아르누보','Art Nouveau','1890–1910년대 유럽에서 유행한 양식. 덩굴·꽃 같은 식물의 곡선을 장식에 썼습니다.',[]],
+['artdeco','idea','아르데코','Art Deco','1920–30년대 유행한 양식. 기하학적 무늬, 대칭, 금속·래커 같은 고급 재료가 특징입니다.',['bibendum']],
+['brutalism','idea','브루탈리즘','Brutalism','거친 노출 콘크리트를 그대로 드러내는 1950–70년대 건축 양식.',[]],
+['wabisabi','idea','와비사비','Wabi-sabi','불완전함, 소박함, 덧없음에서 아름다움을 찾는 일본의 미의식.',['akari','butterfly']],
+['japandi','idea','재팬디','Japandi','일본(Japan)과 스칸디나비아(Scandi)를 합친 인테리어 스타일. 절제된 형태, 자연 소재, 차분한 색이 특징입니다.',[]],
+['hygge','idea','휘게','Hygge','덴마크어로 아늑하고 편안한 분위기나 시간을 뜻하는 말. 따뜻한 조명과 부드러운 소재로 표현됩니다.',[]],
+['reedition','idea','복각과 레플리카','Re-edition / Replica','복각은 권리를 가진 회사가 원작을 다시 생산하는 것, 레플리카는 허가 없이 모양을 베낀 모조품을 말합니다.',['lc4','redblue','bestlite']]
+].map(([id,c,n,o,def,rel])=>({id,c,n,o,def,rel}));
+const termById=Object.fromEntries(TERMS.map(t=>[t.id,t]));
+const LOGO={"artemide": {"p": "https://commons.wikimedia.org/wiki/File:Artemide_logo.svg", "l": "Public domain", "h": 17}, "cassina": {"p": "https://commons.wikimedia.org/wiki/File:Cassina_SpA_logo.svg", "l": "Public domain", "h": 30}, "hermanmiller": {"p": "https://commons.wikimedia.org/wiki/File:HermanMiller_logo.svg", "l": "Public domain", "h": 21}, "vitra": {"p": "https://commons.wikimedia.org/wiki/File:Logo_vitra_black.svg", "l": "Public domain", "h": 19}, "fritzhansen": {"p": "https://commons.wikimedia.org/wiki/File:Fritz-Hansen-Logo.svg", "l": "Public domain", "h": 15}, "kartell": {"p": "https://commons.wikimedia.org/wiki/File:Kartell_Logo.svg", "l": "Public domain", "h": 16}, "magis": {"p": "https://commons.wikimedia.org/wiki/File:Magis_logo.png", "l": "CC BY-SA 4.0", "h": 36}, "zanotta": {"p": "https://commons.wikimedia.org/wiki/File:Zanotta_Logo_2015.jpg", "l": "Public domain", "h": 17}, "bbitalia": {"p": "", "l": "", "h": 30}, "louispoulsen": {"p": "", "l": "", "h": 14}, "artek": {"p": "", "l": "", "h": 18}, "carlhansen": {"p": "", "l": "", "h": 28}, "gubi": {"p": "", "l": "", "h": 19}, "hay": {"p": "", "l": "", "h": 19}, "muuto": {"p": "", "l": "", "h": 14}, "knoll": {"p": "", "l": "", "h": 18}, "flos": {"p": "", "l": "", "h": 21}, "ligneroset": {"p": "", "l": "", "h": 22}, "domus": {"p": "https://commons.wikimedia.org/wiki/File:Domus-logo-blu.jpg", "l": "Public domain", "h": 20}, "casabella": {"p": "https://commons.wikimedia.org/wiki/File:Logo_Casabella_14x2.jpg", "l": "Public domain", "h": 15}, "compasso": {"p": "https://commons.wikimedia.org/wiki/File:Compasso_d'Oro_gold_silhouette.svg", "l": "Public domain", "h": 38}, "bauhausschool": {"p": "https://commons.wikimedia.org/wiki/File:Bauhaus-Signet.svg", "l": "Public domain", "h": 32}, "moma": {"p": "https://commons.wikimedia.org/wiki/File:Museum_of_Modern_Art_logo.svg", "l": "Public domain", "h": 19}, "salone": {"p": "", "l": "", "h": 11.5}};
+const logoFor=brand=>{const t=TERMS.find(t=>t.c==='brand'&&t.o===brand);return t&&LOGO[t.id]?t.id:null};
+const logoImg=(id,alt,k=1)=>`<span class="logo"><img src="photos/logos/${id}.png" alt="${esc(alt)} 로고" loading="lazy" style="height:${(LOGO[id].h*k).toFixed(1)}px"></span>`;
+
+let wCat='all',wQ='';
+function renderWords(){
+  $('wCount').textContent=TERMS.length+' terms';
+  $('wCats').innerHTML=[['all','전체'],...Object.entries(TCAT)].map(([k,l])=>`<button data-wcat="${k}" aria-pressed="${wCat===k}">${l}</button>`).join('');
+  const q=wQ.trim().toLowerCase();
+  const L=TERMS.filter(t=>(wCat==='all'||t.c===wCat)&&(!q||(t.n+' '+t.o+' '+t.def).toLowerCase().includes(q)));
+  $('wWall').innerHTML=(wCat==='brand'||wCat==='media')&&!q?`<div class="lwall">${TERMS.filter(t=>t.c===wCat&&LOGO[t.id]).map(t=>`<button data-wjump="${t.id}"><span class="lt"><img src="photos/logos/${t.id}.png" alt="${esc(t.o)} 로고" style="height:${(LOGO[t.id].h*1.15).toFixed(1)}px"></span><span>${esc(t.n)}</span></button>`).join('')}</div>`:'';
+  $('wList').innerHTML=L.length?L.map(t=>`<li class="wrow" id="w-${t.id}"><p class="cap m">${TCAT[t.c]}</p><div class="whead"><h3>${esc(t.n)}</h3>${LOGO[t.id]?logoImg(t.id,t.o):''}</div><p class="wo">${esc(t.o)}</p><p class="wd">${esc(t.def)}</p>${LOGO[t.id]&&LOGO[t.id].p?`<span class="logo-cr">로고 <a href="${esc(LOGO[t.id].p)}" target="_blank" rel="noopener">위키미디어 커먼즈</a> · ${esc(LOGO[t.id].l)} · 상표는 각 회사의 소유</span>`:''}${t.rel.length?`<div class="wrel">${t.rel.filter(id=>byId[id]).map(id=>`<button class="chip" data-id="${id}">${photos[id]?`<i><img src="${esc(photos[id])}" alt="" loading="lazy"></i>`:''}${esc(byId[id].n)}</button>`).join('')}</div>`:''}</li>`).join(''):'<li class="wrow empty">찾는 용어가 없어요.</li>';
+}
+$('wCats').addEventListener('click',e=>{const b=e.target.closest('[data-wcat]');if(b){wCat=b.dataset.wcat;renderWords()}});
+$('wWall').addEventListener('click',e=>{const b=e.target.closest('[data-wjump]');if(b){const r=$('w-'+b.dataset.wjump);if(r)r.scrollIntoView({behavior:'smooth',block:'start'})}});
+$('wSearch').addEventListener('input',e=>{wQ=e.target.value;renderWords()});
+$('wList').addEventListener('click',e=>{const b=e.target.closest('.chip[data-id]');if(b)openSheet(b.dataset.id)});
+function makeTermQ(t){
+  const same=TERMS.filter(x=>x.id!==t.id&&x.c===t.c),other=TERMS.filter(x=>x.id!==t.id&&x.c!==t.c);
+  const pool=[...shuffle(same),...shuffle(other)].slice(0,3);
+  if(Math.random()<.5)return {t,kind:'tdef',right:t.def,opts:shuffle([t.def,...pool.map(x=>x.def)]),ask:'이 용어의 뜻은?'};
+  return {t,kind:'tname',right:t.n,opts:shuffle([t.n,...pool.map(x=>x.n)]),ask:'이 설명에 맞는 용어는?'};
+}
+function termStage(q){
+  const t=q.t;
+  if(q.kind==='tdef')return `<div class="stage namecard"><p class="cap m">${TCAT[t.c]}</p><h2>${esc(t.n)}</h2><p class="cap m">${esc(t.o)}</p></div>`;
+  return `<div class="stage void clue"><p class="cap">Term — ${TCAT[t.c]}</p><p>${esc(t.def.replace(new RegExp(t.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'○○'))}</p></div>`;
+}
+
+/* ---------- album ---------- */
+let albCat='all';
+let albQ='';
+const BKO=Object.fromEntries(TERMS.filter(t=>t.c==='brand').map(t=>[t.o,t.n]));
+function renderAlbum(){
+  const n=Object.keys(photos).length;
+  $('albCount').textContent=`${n} / ${ITEMS.length}`;
+  if(!canUpload)$('albLead').textContent='제품을 누르면 큰 사진과 설명, 디자이너·사조를 볼 수 있어요.';
+  catChips($('albCats'),albCat,'acat');
+  const aq=albQ.trim().toLowerCase();const AL=ITEMS.filter(i=>(albCat==='all'||i.c===albCat)&&(!aq||(i.n+' '+i.en+' '+i.d+' '+i.b.join(' ')+' '+i.b.map(x=>BKO[x]||'').join(' ')).toLowerCase().includes(aq)));
+  $('grid').innerHTML=(AL.length?'':'<p class="legend" style="grid-column:1/-1;margin:0;padding:16px;background:var(--bg)">찾는 제품이 없어요.</p>')+AL.map(it=>`<button class="tile" data-id="${it.id}">
+    <span class="top"><span class="n">${String(ITEMS.indexOf(it)+1).padStart(2,'0')} — ${it.y}</span>${statusMark(it.id)}</span><span class="ph">${photos[it.id]?`<img src="${esc(photos[it.id])}" alt="" loading="lazy">`:'NO PHOTO'}</span><span class="nm">${esc(it.n)}</span></button>`).join('');
+}
+$('albSearch').addEventListener('input',e=>{albQ=e.target.value;renderAlbum()});
+$('albCats').addEventListener('click',e=>{const b=e.target.closest('[data-acat]');if(b){albCat=b.dataset.acat;renderAlbum()}});
+$('grid').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)openSheet(t.dataset.id)});
+
+const sheet=$('sheet');let shId=null;
+function openSheet(id){shId=id;drawSheet();if(!sheet.open)sheet.showModal()}
+function drawSheet(msg=''){
+  const it=byId[shId],u=photos[it.id];
+  $('shBody').innerHTML=`<div class="sheet">
+    <button class="x" data-x aria-label="닫기">×</button>
+    <p class="cap m">${CAT[it.c]} — ${it.ys}</p>
+    <h2 id="shTitle">${esc(it.n)}</h2><div class="dnames">${dlinks(it.d)}</div>${eraLink(it)}<p class="en">${esc(it.en)} · ${esc(it.b.join(', '))}</p>${(()=>{const ls=it.b.map(b=>[b,logoFor(b)]).filter(x=>x[1]);return ls.length?`<div class="logos">${ls.map(([b,id])=>logoImg(id,b)).join('')}</div>`:''})()}${statusLabel(it.id)?`<span class="badge">${statusLabel(it.id)}</span>`:''}
+    <div class="prev">${u?`<img src="${esc(u)}" alt="${esc(it.n)} 사진">`:'NO PHOTO YET'}</div>${u?credit(it.id):''}
+    <p class="spot">${esc(it.spot)}</p>
+    ${canUpload?`<ol class="steps"><li>검색에서 정면이나 옆모습이 잘 보이는 사진을 길게 눌러 저장하세요.</li><li>사진 고르기를 눌러 저장한 사진을 넣으세요.</li></ol>`:''}
+    <div class="row">
+      <a class="blk out" href="${imgSearch(it)}" target="_blank" rel="noopener">이미지 검색</a>
+      ${canUpload?`<label class="blk file">${u?'사진 바꾸기':'사진 고르기'}<input type="file" accept="image/*" id="pick"></label>`:''}
+    </div>
+    ${canUpload&&userPhotos[it.id]?`<div class="row one"><button class="ul" data-del>${CREDIT[it.id]?'기본 사진으로 되돌리기':'사진 빼기'}</button></div>`:''}
+    <p class="msg" id="shMsg" aria-live="polite">${esc(msg)}</p></div>`;
+}
+sheet.addEventListener('click',async e=>{
+  if(e.target===sheet||e.target.closest('[data-x]')){sheet.close();return}
+  if(e.target.closest('[data-del]')){
+    try{await db.doc('photos/'+shId).delete();delete userPhotos[shId];mergePhotos();drawSheet('바꿨습니다.');refreshAll()}catch(_){drawSheet('지우지 못했습니다. 잠시 후 다시 시도하세요.')}
+  }
+});
+sheet.addEventListener('change',async e=>{
+  if(e.target.id!=='pick'||!e.target.files[0])return;
+  const f=e.target.files[0],id=shId;
+  $('shMsg').textContent='사진을 줄여서 올리는 중…';
+  try{
+    const blob=await shrink(f,1200);
+    const r=await assets.upload(blob);
+    await db.doc('photos/'+id).set({asset:r.id,url:r.url,at:Date.now()});
+    userPhotos[id]=r.url;mergePhotos();
+    if(shId===id)drawSheet('저장했습니다. 이제 사진 문제로 나옵니다.');
+    refreshAll();
+  }catch(err){$('shMsg').textContent='올리지 못했습니다. 다른 사진으로 다시 시도하세요.'}
+});
+function shrink(file,max){
+  return new Promise((res,rej)=>{
+    const img=new Image(),u=URL.createObjectURL(file);
+    img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.86)};
+    img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u;
+  });
+}
+function refreshAll(){if(!$('album').hidden)renderAlbum();if(!$('home').hidden)renderHome();if(!$('designers').hidden)renderDesigners();if(!$('eras').hidden)renderEras();if(!$('designer').hidden&&dCur){const s=window.scrollY;colMode==='era'?openEra(dCur):openDesigner(dCur);window.scrollTo(0,s)}}
+
+/* ---------- storage ---------- */
+const okUrl=u=>typeof u==='string'&&(u.startsWith('/_blob/')||u.startsWith('https://'));
+async function boot(){
+  renderHome();
+  const C=window.claude;if(!C||!C.use){$('syncNote').textContent='';return}
+  const [d,a,u]=await Promise.all([C.use('db'),C.use('assets'),C.use('user')]);
+  db=d;assets=a;
+  if(!db){$('syncNote').textContent='로그인하면 사진과 기록이 저장됩니다.';return}
+  try{
+    if(u){uid=await u.id();const ed=await u.canEdit();canUpload=!!(assets&&ed)}
+  }catch(_){}
+  if(uid){
+    progRef=db.doc('data/users/'+uid+'/progress');
+    try{const s=await progRef.get();if(s.exists){const v=s.data();if(v&&v.items){
+      for(const [k,p] of Object.entries(v.items)){const l=prog.items[k];if(!l||(p.s+p.w)>=(l.s+l.w))prog.items[k]={s:+p.s||0,w:+p.w||0}}
+      prog.best=Math.max(prog.best||0,+v.best||0);renderHome()}}}catch(_){}
+  }
+  const timer=setTimeout(()=>{$('syncNote').textContent='사진을 아직 불러오지 못했습니다. 생김새 힌트로 먼저 풀어 보세요.'},10000);
+  db.collection('photos').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(timer);$('syncNote').textContent=''}
+    const next={};for(const doc of snap.docs){const v=doc.data();if(byId[doc.id]&&v&&okUrl(v.url))next[doc.id]=v.url}
+    userPhotos=next;mergePhotos();refreshAll();
+  },()=>{clearTimeout(timer);$('syncNote').textContent='사진을 불러오지 못했습니다. 생김새 힌트로 풀 수 있어요.'});
+}
+/* 화면 상태(모드·분야·정렬·검색어)를 이 브라우저에 기억 */
+const UIKEY='anmok-ui';
+function saveUI(){try{localStorage.setItem(UIKEY,JSON.stringify({mode:opt.mode,cat:opt.cat,dSort,wCat,wQ,albCat,albQ}))}catch(_){}}
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u){
+  if(u.mode&&document.querySelector(`.mode[data-mode="${u.mode}"]`))opt.mode=u.mode;
+  if(u.cat==='all'||CAT[u.cat])opt.cat=u.cat;
+  if(['count','name','year'].includes(u.dSort))dSort=u.dSort;
+  if(u.wCat==='all'||TCAT[u.wCat])wCat=u.wCat;
+  if(typeof u.wQ==='string'){wQ=u.wQ;$('wSearch').value=wQ}
+  if(u.albCat==='all'||CAT[u.albCat])albCat=u.albCat;
+  if(typeof u.albQ==='string'){albQ=u.albQ;$('albSearch').value=albQ}
+}}catch(_){}
+document.addEventListener('click',()=>setTimeout(saveUI,0));
+document.addEventListener('input',()=>setTimeout(saveUI,0));
+renderHome();
+boot();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
