@@ -29,6 +29,7 @@
   --mat:light-dark(#E9E9E5,#DFDFDB);--hover:light-dark(rgba(17,17,17,.045),rgba(237,237,234,.06));
   --ink:light-dark(#111111,#EDEDEA);--ink2:light-dark(#3A3A3A,#C9C9C5);
   --muted:light-dark(#666662,#9A9A95);--line:light-dark(#D7D7D3,#2A2A2A);
+  --ok:light-dark(#1E6B45,#5FBF8A);--ng:light-dark(#C0392B,#F07A6A);--ok-fill:light-dark(#1E6B45,#237A4E);--ok-bg:light-dark(#E6F1EA,#13251B);--ng-bg:light-dark(#F8E7E4,#2A1512);
   --void:#0B0B0B;--void-ink:#EDEDEA;--void-muted:#9A9A95;--void-line:#2C2C2C;--void-mat:#D8D8D4;
   --mono:"IBM Plex Mono","IBM Plex Sans KR","Apple SD Gothic Neo",ui-monospace,Menlo,monospace;
   --serif:"Noto Serif KR","Apple Myungjo",Georgia,serif;
@@ -121,9 +122,20 @@ a.blk,label.blk{text-decoration:none}
 .opt .k{font:500 12px/1 var(--mono);color:var(--muted)}
 .opt .s{font:500 12px/1 var(--mono);letter-spacing:.06em}
 .opt:disabled{cursor:default}
-.opt.right{background:var(--ink);color:var(--bg);margin:0 calc(-1*var(--pad));padding-left:var(--pad);padding-right:var(--pad);width:calc(100% + 2*var(--pad));grid-template-columns:32px 1fr auto}
-.opt.right .k{color:var(--bg)}
-.opt.wrong span:nth-child(2){text-decoration:line-through;text-decoration-thickness:1px}
+.opt.right{background:var(--ok-fill);color:#fff;margin:0 calc(-1*var(--pad));padding-left:var(--pad);padding-right:var(--pad);width:calc(100% + 2*var(--pad));grid-template-columns:32px 1fr auto}
+.opt.right .k,.opt.right .s{color:#fff}
+.opt.wrong{background:var(--ng-bg);color:var(--ng);box-shadow:inset 3px 0 0 var(--ng);margin:0 calc(-1*var(--pad));padding-left:var(--pad);padding-right:var(--pad);width:calc(100% + 2*var(--pad))}
+.opt.wrong .k,.opt.wrong .s{color:var(--ng)}
+.opt.wrong span:nth-child(2){text-decoration:line-through;text-decoration-thickness:1.5px}
+.opt.right.mine{animation:pop .35s ease-out}.opt.wrong{animation:shake .32s ease-out}
+@keyframes pop{0%{transform:scale(.985)}60%{transform:scale(1.01)}100%{transform:none}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.opt.right.mine,.opt.wrong{animation:none}}
+.fb .verdict{display:flex;align-items:center;gap:12px;margin:0 0 18px;font:600 22px/1.2 var(--sans);letter-spacing:-.01em}
+.fb .verdict i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:600 17px/1 var(--sans);font-style:normal;color:#fff}
+.fb .verdict.ok{color:var(--ok)}.fb .verdict.ok i{background:var(--ok-fill)}
+.fb .verdict.ng{color:var(--ng)}.fb .verdict.ng i{background:light-dark(#C0392B,#C8473A)}
+.fb .verdict small{display:block;margin-top:4px;font:400 12.5px/1.4 var(--sans);color:var(--muted);letter-spacing:0}
 .opt.dim{color:var(--muted)}
 .fb{margin-top:28px;animation:rise .3s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -789,8 +801,8 @@ $('card').addEventListener('click',e=>{
   document.querySelectorAll('.opt').forEach(x=>{
     x.disabled=true;
     const o=q.opts[+x.dataset.k];
-    if(o===q.right){x.classList.add('right');x.querySelector('.s').textContent='✓'}
-    else if(x===b){x.classList.add('wrong');x.querySelector('.s').textContent='✕'}
+    if(o===q.right){x.classList.add('right');if(x===b)x.classList.add('mine');x.querySelector('.s').textContent=x===b?'✓ 정답':'✓ 정답'}
+    else if(x===b){x.classList.add('wrong');x.querySelector('.s').textContent='✕ 내 선택'}
     else x.classList.add('dim');
   });
   const pkey=q.t?'w:'+q.t.id:q.it.id;
@@ -800,12 +812,12 @@ $('card').addEventListener('click',e=>{
   if(G.score>(prog.best||0))prog.best=G.score;
   saveProg();
   if(q.t){const t=q.t,last=G.i>=G.qs.length-1||G.hearts<=0;
-    $('fb').innerHTML=`<div class="fb"><p class="res cap">${ok?'정답입니다':G.hearts<=0?'세 번 틀려 라운드가 끝났어요':'이번엔 오답이에요'}</p><p class="cap m">${TCAT[t.c]}</p><h3 style="margin-top:6px">${esc(t.n)}</h3><p class="meta">${esc(t.o)}</p><p class="spot">${esc(t.def)}</p>${t.rel.length?`<div class="wrel">${t.rel.filter(id=>byId[id]).map(id=>`<button class="chip" data-photo="${id}">${photos[id]?`<i><img src="${esc(photos[id])}" alt=""></i>`:''}${esc(byId[id].n)}</button>`).join('')}</div>`:''}<div class="row"><span></span><button class="blk" id="next">${G.hearts<=0?'결과 보기':last?'Results':'Next'} <span aria-hidden="true">›</span></button></div>${G.hearts<=0?'<p class="cap m endnote">세 번 틀려서 이 문제로 라운드가 끝나요.</p>':''}</div>`;
+    $('fb').innerHTML=`<div class="fb"><div class="verdict ${ok?'ok':'ng'}" role="status"><i aria-hidden="true">${ok?'✓':'✕'}</i><span>${ok?'정답입니다':'오답입니다'}${!ok?`<small>${G.hearts<=0?'세 번 틀려 라운드가 끝났어요':'정답은 초록색으로 표시된 보기예요'}</small>`:''}</span></div><p class="cap m">${TCAT[t.c]}</p><h3 style="margin-top:6px">${esc(t.n)}</h3><p class="meta">${esc(t.o)}</p><p class="spot">${esc(t.def)}</p>${t.rel.length?`<div class="wrel">${t.rel.filter(id=>byId[id]).map(id=>`<button class="chip" data-photo="${id}">${photos[id]?`<i><img src="${esc(photos[id])}" alt=""></i>`:''}${esc(byId[id].n)}</button>`).join('')}</div>`:''}<div class="row"><span></span><button class="blk" id="next">${G.hearts<=0?'결과 보기':last?'Results':'Next'} <span aria-hidden="true">›</span></button></div>${G.hearts<=0?'<p class="cap m endnote">세 번 틀려서 이 문제로 라운드가 끝나요.</p>':''}</div>`;
     hud();$('next').focus({preventScroll:true});$('fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});return;}
   const it=q.it,last=G.i>=G.qs.length-1||G.hearts<=0;
   const showThumb=q.kind==='clue'&&photos[it.id];
   $('fb').innerHTML=`<div class="fb">
-    <p class="res cap">${ok?'정답입니다':G.hearts<=0?'세 번 틀려 라운드가 끝났어요':'이번엔 오답이에요'}</p>
+    <div class="verdict ${ok?'ok':'ng'}" role="status"><i aria-hidden="true">${ok?'✓':'✕'}</i><span>${ok?'정답입니다':'오답입니다'}${!ok?`<small>${G.hearts<=0?'세 번 틀려 라운드가 끝났어요':'정답은 초록색으로 표시된 보기예요'}</small>`:''}</span></div>
     <div class="${showThumb?'fb-head':''}">
       <div>
         <h3>${esc(it.n)}</h3>
