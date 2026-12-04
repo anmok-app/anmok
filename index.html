@@ -354,10 +354,6 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <button class="mode" data-mode="mix" aria-pressed="false"><i>○</i><b>섞어서</b><small>사진 문제와 디자이너·연도·브랜드를 번갈아 풀기</small></button>
     </div>
   </div>
-  <div class="sec">
-    <p class="cap m">Field</p>
-    <div class="tabs" id="cats"></div>
-  </div>
   <div class="go"><button class="blk" id="start">Start round <span aria-hidden="true">›</span></button><p class="cap m" id="poolNote" aria-live="polite"></p></div>
   <p class="note" id="syncNote"></p>
 </section>
@@ -655,7 +651,6 @@ function renderHome(){
   $('stPhotoSub').textContent=`전체 ${ITEMS.length}점 중`;
   $('stMaster').textContent=ITEMS.filter(i=>mastered(i.id)).length;
   $('stBest').textContent=prog.best||0;
-  catChips($('cats'),opt.cat,'cat');
   const pn=opt.mode==='words'?TERMS.length:roundPool().length;
   $('poolNote').textContent=pn===0?'이 조건에 맞는 문제가 없어요. 다른 분야를 골라 주세요.':pn<N?`이 조건으로는 ${pn}문제로 진행해요.`:'';
   $('start').disabled=pn===0;
@@ -666,7 +661,7 @@ function renderHome(){
   });
 }
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){opt.mode=b.dataset.mode;renderHome()}});
-$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){opt.cat=b.dataset.cat;renderHome()}});
+
 
 /* ---------- game ---------- */
 const N=10,HEARTS=3;
@@ -1226,7 +1221,6 @@ const UIKEY='anmok-ui';
 function saveUI(){try{localStorage.setItem(UIKEY,JSON.stringify({mode:opt.mode,cat:opt.cat,dSort,wCat,wQ,albCat,albQ}))}catch(_){}}
 try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u){
   if(u.mode&&document.querySelector(`.mode[data-mode="${u.mode}"]`))opt.mode=u.mode;
-  if(u.cat==='all'||CAT[u.cat])opt.cat=u.cat;
   if(['count','name','year'].includes(u.dSort))dSort=u.dSort;
   if(u.wCat==='all'||TCAT[u.wCat])wCat=u.wCat;
   if(typeof u.wQ==='string'){wQ=u.wQ;$('wSearch').value=wQ}
