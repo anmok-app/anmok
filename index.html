@@ -191,9 +191,23 @@ a.blk,label.blk{text-decoration:none}
 .result .ul{color:var(--void-muted)}
 
 /* album & unified hairline grid */
-.album .display{margin-top:28px}
+.album .display,#credits .display{margin-top:28px}
 .album .lead{margin-top:12px}
 .legend{margin:16px 0 0;font:400 12px/1.5 var(--sans);color:var(--muted)}
+.legend .ul{font-size:12px}
+.csec{margin-top:40px}
+.csec h2{margin:0;padding-bottom:10px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;font:400 20px/1.3 var(--serif);letter-spacing:-.01em}
+.csec h2 span{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+.csec>p{margin:12px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink2)}
+.clist{list-style:none;margin:8px 0 0;padding:0}
+.clist li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.clist .th{width:44px;height:44px;background:var(--mat);position:relative;overflow:hidden}
+.clist .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;mix-blend-mode:multiply}
+.clist b{display:block;font:400 15px/1.35 var(--serif)}
+.clist small{display:block;margin-top:3px;font:400 11.5px/1.5 var(--mono);color:var(--muted);letter-spacing:.01em;word-break:break-word}
+.clist small a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.cnames{margin:12px 0 0;font:400 14px/1.9 var(--serif);color:var(--ink2)}
+.ccontact{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
 .tile{display:flex;flex-direction:column;gap:8px;padding:8px 8px 12px;background:var(--bg);text-align:left;transition:background-color .15s}
 .tile .top{display:flex;justify-content:space-between;align-items:center;gap:4px}
@@ -356,6 +370,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   </div>
   <div class="go"><button class="blk" id="start">Start round <span aria-hidden="true">›</span></button><p class="cap m" id="poolNote" aria-live="polite"></p></div>
   <p class="note" id="syncNote"></p>
+  <p class="note"><button class="ul" data-credits>사진 출처·문의</button></p>
 </section>
 
 <section id="play" hidden>
@@ -385,7 +400,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <p class="lead" id="albLead">위키미디어 커먼즈의 자유 이용 사진이 들어 있습니다. 제품을 누르면 형태 특징을 복습하거나 사진을 바꿀 수 있습니다.</p>
   <input class="wsearch" id="albSearch" type="search" placeholder="제품명, 디자이너, 브랜드로 찾기" aria-label="제품 찾기">
   <div class="tabs" id="albCats"></div>
-  <p class="legend">● 익힘 (2회 연속 정답) · × 오답 기록</p>
+  <p class="legend">● 익힘 (2회 연속 정답) · × 오답 기록 · <button class="ul" data-credits>사진 출처·문의</button></p>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -421,6 +436,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <ul class="wlist" id="wList"></ul>
 </section>
 
+<section id="credits" hidden>
+  <div class="bar"><button class="dback" id="cBack"><b>‹</b><span>Back</span></button><span></span><span class="cap m" id="cCount"></span></div>
+  <h1 class="display">사진 출처와 문의</h1>
+  <p class="lead">안목은 가구·조명 디자인을 공부하려고 만든 비상업 학습 앱입니다. 사진과 로고의 권리는 각 저작권자와 상표권자에게 있습니다.</p>
+  <div id="cBody"></div>
+</section>
 <section id="designer" hidden>
   <div class="bar"><button class="dback" id="dBack"><b>‹</b><span id="dBackLabel">Back</span></button><span></span><span class="cap m" id="dWorks"></span></div>
   <div class="dhead"><h1 class="display" id="dName"></h1><p class="cap m" id="dMeta"></p><p class="lead" id="dDesc" hidden></p></div>
@@ -618,7 +639,7 @@ let cur='home',dPrev='designers',dCur=null,colMode='designer',lastStudy='eras';
 const scrollMem={};
 function show(id,restore=false){
   if(cur&&cur!==id)scrollMem[cur]=window.scrollY;
-  for(const s of ['home','play','result','album','designers','eras','words','designer'])$(s).hidden=s!==id;
+  for(const s of ['home','play','result','album','designers','eras','words','designer','credits'])$(s).hidden=s!==id;
   document.body.dataset.screen=id;
   document.body.dataset.fromPlay=(id==='designer'&&dPrev==='play')?'1':'';
   cur=id;
@@ -630,6 +651,7 @@ function show(id,restore=false){
   if(id==='designers')renderDesigners();
   if(id==='eras')renderEras();
   if(id==='words')renderWords();
+  if(id==='credits')renderCredits();
   window.scrollTo(0,restore?(scrollMem[id]||0):0);
 }
 document.addEventListener('click',e=>{
@@ -909,6 +931,33 @@ function finish(){
   show('result');
 }
 $('rMiss').addEventListener('click',e=>{const b=e.target.closest('.miss-btn');if(!b)return;if(b.hasAttribute('data-term'))show('words');else openSheet(b.dataset.id)});
+
+/* ---------- credits ---------- */
+const CONTACT='https://github.com/anmok-app/anmok/issues';
+let cPrev='home';
+function srcName(u){return u.includes('unsplash.com')?'Unsplash':u.includes('flickr.com')?'플릭커':u.includes('wikimedia.org')?'위키미디어 커먼즈':'출처'}
+function renderCredits(){
+  const lic=ITEMS.filter(i=>CREDIT[i.id]&&CREDIT[i.id].p),own=ITEMS.filter(i=>photos[i.id]&&!(CREDIT[i.id]&&CREDIT[i.id].p)),none=ITEMS.filter(i=>!photos[i.id]);
+  const logos=Object.entries(LOGO);const pdLogos=logos.filter(([,v])=>v.p);
+  const th=i=>`<span class="th">${photos[i.id]?`<img src="${esc(photos[i.id])}" alt="" loading="lazy">`:''}</span>`;
+  $('cCount').textContent=`${lic.length+own.length} photos`;
+  $('cBody').innerHTML=`
+  <div class="csec"><h2>자유 이용 사진<span>${lic.length}</span></h2>
+    <p>위키미디어 커먼즈·플릭커·Unsplash에서 가져온 사진입니다. 라이선스 조건에 따라 작가와 라이선스를 밝히며, 크기와 여백만 조정했습니다.</p>
+    <ul class="clist">${lic.map(i=>{const c=CREDIT[i.id];return `<li>${th(i)}<span><b>${esc(i.n)}</b><small>${esc(c.a||'작가 미상')} · ${esc(c.l)} · <a href="${esc(c.p)}" target="_blank" rel="noopener">${srcName(c.p)}</a></small></span></li>`}).join('')}</ul></div>
+  <div class="csec"><h2>출처를 확인 중인 사진<span>${own.length}</span></h2>
+    <p>제조사·판매처 등에서 가져온 사진으로, 제품을 알아보는 학습 목적으로만 쓰고 있습니다. 자유 이용 사진이나 직접 찍은 사진으로 차례로 바꾸고 있습니다. 저작권자이시고 사진을 내리기를 원하시면 아래 문의로 알려 주세요. 바로 내리겠습니다.</p>
+    <ul class="clist">${own.map(i=>`<li>${th(i)}<span><b>${esc(i.n)}</b><small>${esc(i.b.join(', '))} 제품 사진</small></span></li>`).join('')}</ul></div>
+  <div class="csec"><h2>로고<span>${logos.length}</span></h2>
+    <p>브랜드·잡지·기관 로고는 각 소유자의 상표이며, 해당 브랜드를 소개하는 용도로만 씁니다. 안목은 이들 회사와 관계가 없습니다.</p>
+    ${pdLogos.length?`<ul class="clist">${pdLogos.map(([id,v])=>{const t=termById[id];return `<li><span class="th"><img src="photos/logos/${id}.png" alt="" loading="lazy"></span><span><b>${esc(t?t.n:id)}</b><small>${esc(v.l)} · <a href="${esc(v.p)}" target="_blank" rel="noopener">위키미디어 커먼즈</a></small></span></li>`}).join('')}</ul>`:''}</div>
+  ${none.length?`<div class="csec"><h2>사진 없음<span>${none.length}</span></h2><p class="cnames">${none.map(i=>esc(i.n)).join(' · ')}</p></div>`:''}
+  <div class="csec"><h2>문의<span>CONTACT</span></h2>
+    <p>사진 삭제 요청, 잘못된 정보 제보, 제안은 아래에 남겨 주세요. GitHub 계정이 필요합니다.</p>
+    <div class="ccontact"><a class="blk out" href="${CONTACT}" target="_blank" rel="noopener">문의 남기기 ›</a></div></div>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-credits]')){if(cur!=='credits')cPrev=cur;show('credits')}});
+$('cBack').onclick=()=>show(cPrev||'home',true);
 
 /* ---------- designers ---------- */
 const DES=new Map();
