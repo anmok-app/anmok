@@ -339,6 +339,52 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 @media (min-width:760px){
   .tabbar{left:50%;right:auto;width:480px;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}
 }
+/* ---------- PC: 넓은 화면 ---------- */
+@media (min-width:1024px){
+  :root{--pad:48px;--tab:64px}
+  .app{max-width:1200px;padding:var(--tab) var(--pad) 96px}
+  body[data-screen=play] .app,body[data-screen=result] .app,body[data-from-play="1"] .app{padding-top:0;padding-bottom:96px}
+  /* 아래 탭바 → 위쪽 머리글 */
+  .tabbar{top:0;bottom:auto;left:0;right:0;width:auto;transform:none;border:0;border-bottom:1px solid var(--line);padding:0}
+  .tabbar div{max-width:1200px;padding:0 var(--pad);display:flex;justify-content:flex-end;align-items:center;gap:40px;height:var(--tab)}
+  .tabbar div::before{content:'안목 — ANMOK';margin-right:auto;font:500 12px/1 var(--mono);letter-spacing:.08em;color:var(--ink)}
+  .tabbar button{height:100%;font-size:12px;border-bottom:1px solid transparent;margin-bottom:-1px}
+  .tabbar button[aria-current=page]{border-bottom-color:var(--ink)}
+  #home>.bar{display:none}
+  .display{font-size:clamp(40px,4.2vw,58px)}
+  .lead{font-size:15.5px}
+  /* 홈: 왼쪽 소개, 오른쪽 모드 */
+  #home{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:96px;align-items:start;padding-top:72px}
+  #home .hero{grid-template-columns:1fr 112px;padding-top:0}
+  #home .orb{width:112px;height:112px}
+  #home .stats{margin-top:40px}
+  #home .hcol-b .sec{margin-top:0}
+  #home .hcol-b .go{margin-top:32px}
+  /* 문제: 왼쪽 그림, 오른쪽 질문·보기·해설 */
+  #play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:64px;grid-auto-flow:row dense;align-items:start}
+  #play>.bar,#play>.track,#play>.hud2{grid-column:1/-1}
+  #play .track{margin:0 calc(-1*var(--pad))}
+  #card{display:contents}
+  #card .stage{grid-column:1;grid-row:4/span 30;position:sticky;top:24px;margin-top:12px}
+  #card .qtitle,#card .namecap,#card .opts,#fb{grid-column:2}
+  #card .qtitle{margin-top:12px}
+  .opt.right,.opt.wrong{margin:0;width:100%;padding-left:12px;padding-right:12px}
+  .opt{padding-left:12px;padding-right:12px}
+  /* 결과 */
+  #result{max-width:720px;margin:0 auto}
+  /* 앨범·작품 격자 */
+  .grid,#grid,#dGrid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
+  .lwall{grid-template-columns:repeat(6,minmax(0,1fr))}
+  /* 읽는 화면은 글줄 길이 제한 */
+  /* 공부 화면: 목록을 두 단으로 */
+  .stabs{max-width:560px}
+  #eList,#dList,#wList,.clist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px}
+  #credits .csec>p,#designer .dhead .lead,#designer #dDesc{max-width:46em}
+  .wrow,.erow{padding-left:0;padding-right:0}
+  #album>.bar,#designers>.bar,#eras>.bar,#words>.bar,#credits>.bar,#designer>.bar{margin-top:16px}
+  /* 시트: 가운데 창 */
+  dialog{margin:auto;max-width:600px;max-height:86vh}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -347,6 +393,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 
 <section id="home">
   <div class="bar clean"><span class="cap">안목 — Anmok</span><span></span><span class="cap m" id="objCount">87 objects</span></div>
+  <div class="hcol hcol-a">
   <div class="hero">
     <p class="cap m">가구·조명 명작을 알아보는 눈</p>
     <div class="orb plate" id="orb"></div>
@@ -358,6 +405,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <div class="stat"><p class="cap m">Photos</p><b id="stPhoto">0</b><small id="stPhotoSub">전체 중</small></div>
     <div class="stat"><p class="cap m">Best</p><b id="stBest">0</b><small>최고 점수</small></div>
   </div>
+  </div>
+  <div class="hcol hcol-b">
   <div class="sec">
     <p class="cap m">Mode</p>
     <div class="modes" id="modes">
@@ -371,6 +420,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="go"><button class="blk" id="start">Start round <span aria-hidden="true">›</span></button><p class="cap m" id="poolNote" aria-live="polite"></p></div>
   <p class="note" id="syncNote"></p>
   <p class="note"><button class="ul" data-credits>사진 출처·문의</button></p>
+  </div>
 </section>
 
 <section id="play" hidden>
